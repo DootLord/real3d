@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>real3d in React</title>
+<link rel="stylesheet" href="dist/real3d.css">
+<link rel="stylesheet" href="demo.css">
+<!-- A no-build demo, so React comes from a CDN. In an app: npm install, then import from 'real3d/react'. -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.0",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.0/client?external=react",
+  "real3d": "./dist/real3d.mjs",
+  "real3d/react": "./dist/react.mjs"
+} }
+</script>
+</head>
+<body>
+<main id="root"></main>
+<script type="module">
+import { createElement as h, useState, StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Button, Text, Panel, Badge, Lamp, Checkbox, Radio, Switch, Input, Select, Slider, Progress, Tabs, Dialog, Accordion, Alert, Breadcrumbs, Drawer, Grid, Knob, Menu, Pagination, Row, Segmented, Spinner, Stack, Stepper, Table, toast } from 'real3d/react';
+
+const WORLDS = ['Foundry', 'Quarry', 'Lighthouse'];
+
+const SCORES = [['ADA', 'Foundry', 48200], ['KIT', 'Quarry', 39150], ['MOE', 'Lighthouse', 20400], ['ZED', 'Foundry', 9900]]
+  .map(([player, world, score], id) => ({ id, player, world, score }));
+
+function More() {
+  const [quality, setQuality] = useState('Low');
+  const [bass, setBass] = useState(50);
+  const [lives, setLives] = useState('3');
+  const [code, setCode] = useState('FURN');
+  const [page, setPage] = useState(4);
+  const [drawer, setDrawer] = useState(false);
+  return h('section', null,
+    h(Breadcrumbs, { items: [{ label: 'Worlds', href: '#' }, { label: 'Scores' }] }),
+    h(Grid, { min: 320, gap: 40, style: { marginTop: 20, alignItems: 'start' } },
+      h(Stack, null,
+        h(Segmented, { label: 'Quality', options: ['Low', 'Medium', 'High'], value: quality, onChange: setQuality, pixel: 2 }),
+        h(Row, null, h(Knob, { id: 'bass', label: `Bass ${bass}`, value: bass, onChange: (e) => setBass(+e.target.value) }), h(Spinner, { label: 'Loading scores' })),
+        h(Stepper, { id: 'lives', label: 'Lives', min: 1, max: 9, value: lives, onChange: (e) => setLives(e.target.value) }),
+        h(Input, { id: 'code', label: 'Level code', hint: 'Six letters', value: code, onChange: (e) => setCode(e.target.value), error: code.length !== 6 && 'Codes have six letters' })),
+      h(Stack, null,
+        h(Table, { caption: 'Scores', rows: SCORES, columns: [{ key: 'player', label: 'Player', sortable: true }, { key: 'world', label: 'World' }, { key: 'score', label: 'Score', numeric: true, sortable: true }] }),
+        h(Pagination, { page, pages: 9, onChange: setPage })),
+      h(Stack, null,
+        h(Alert, { tone: 'warning', title: 'Furnace too hot' }, 'Open a vent to continue.'),
+        h(Row, null,
+          h(Menu, { id: 'menu', label: 'Actions', material: 'wood', items: [{ label: 'Duplicate', onSelect: () => toast('Duplicated') }, { label: 'Open drawer', onSelect: () => setDrawer(true) }, 'separator', { label: 'Delete', disabled: true }] }),
+          h(Button, { href: '#top', material: 'steel' }, 'Link'))),
+      h(Drawer, { id: 'drawer', open: drawer, onClose: () => setDrawer(false), 'aria-label': 'Inventory' }, h(Text, { as: 'h3', material: 'brass' }, 'Inventory'), h(Button, { id: 'shut', onClick: () => setDrawer(false) }, 'Close'))));
+}
+
+function Settings() {
+  const [name, setName] = useState('');
+  const [world, setWorld] = useState('Foundry');
+  const [volume, setVolume] = useState(40);
+  const [music, setMusic] = useState(true);
+  const [level, setLevel] = useState('Normal');
+  const [tab, setTab] = useState('sound');
+  const [asking, setAsking] = useState(false);
+  const [running, setRunning] = useState(false);
+  const reset = () => { setName(''); setWorld('Foundry'); setVolume(40); setMusic(true); setLevel('Normal'); setAsking(false); toast('Settings reset'); };
+
+  return h('div', null,
+    h(Text, { as: 'h1', material: 'brass', textScale: 2 }, 'real3d in React'),
+    h('p', null, 'Every control here is controlled by React state.'),
+    h('section', { className: 'columns' },
+      h(Panel, null,
+        h(Text, { as: 'h3', lettering: 'lit' }, 'Game'),
+        h('p', null, 'World ', h(Badge, { pixel: 2, material: 'painted' }, world)),
+        h('div', { className: 'stack wide', style: { marginTop: 18 } },
+          h(Input, { id: 'name', label: 'Player name', value: name, placeholder: 'Three letters', maxLength: 3, onChange: (e) => setName(e.target.value.toUpperCase()) }),
+          h(Select, { id: 'world', label: 'World', value: world, onChange: (e) => setWorld(e.target.value) }, WORLDS.map((w) => h('option', { key: w }, w)))),
+        h('div', { className: 'actions' },
+          h(Button, { id: 'run', pressed: running, onClick: () => setRunning(!running), icon: running ? 'pause' : 'play', color: '#26282e', lettering: 'lit' }, running ? 'Pause' : 'Play'),
+          h(Button, { id: 'reset', material: 'steel', onClick: () => setAsking(true), tip: 'Puts every setting back' }, 'Reset'))),
+      h('div', null,
+        h(Tabs, {
+          label: 'Settings', value: tab, onChange: setTab, material: 'steel', pixel: 2,
+          tabs: [
+            { id: 'sound', label: 'Sound', content: h('div', { className: 'stack', style: { marginTop: 24 } },
+              h(Switch, { id: 'music', checked: music, onChange: (e) => setMusic(e.target.checked) }, 'Music'),
+              h(Slider, { id: 'volume', label: `Volume ${volume}`, value: volume, disabled: !music, onChange: (e) => setVolume(+e.target.value) }),
+              h(Progress, { label: 'Output', value: music ? volume : 0, max: 100, ink: '#63e06a' })) },
+            { id: 'play', label: 'Play', content: h('div', { className: 'stack', style: { marginTop: 24 } },
+              ['Easy', 'Normal', 'Hard'].map((l) => h(Radio, { key: l, name: 'level', checked: level === l, onChange: () => setLevel(l) }, l)),
+              h(Checkbox, { defaultChecked: true }, 'Screen shake')) },
+          ],
+        })),
+      h('div', { className: 'stack' },
+        h('span', null, h(Lamp, { id: 'lamp', on: running, label: running ? 'Running' : 'Stopped' }), running ? '  Running' : '  Stopped'),
+        h(Accordion, { title: 'Controls', material: 'wood', pixel: 2 }, h('p', { style: { marginTop: 14 } }, 'Arrow keys move. Space jumps.')))),
+    h(More),
+    h(Dialog, { id: 'ask', open: asking, onClose: () => setAsking(false), 'aria-label': 'Reset settings' },
+      h(Text, { as: 'h3', material: 'brass' }, 'Reset all?'),
+      h('p', null, 'This cannot be undone.'),
+      h('div', { className: 'actions' },
+        h(Button, { id: 'yes', onClick: reset }, 'Reset'),
+        h(Button, { material: 'steel', onClick: () => setAsking(false) }, 'Cancel'))));
+}
+
+createRoot(document.getElementById('root')).render(h(StrictMode, null, h(Settings)));
+</script>
+</body>
+</html>

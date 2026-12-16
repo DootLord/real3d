@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>real3d components</title>
+<link rel="stylesheet" href="dist/real3d.css">
+<link rel="stylesheet" href="demo.css">
+<script src="dist/real3d.js" defer></script>
+</head>
+<body>
+<main>
+  <h1 data-r3d="text" data-r3d-material="brass" data-r3d-text-scale="2">real3d</h1>
+  <p class="r3d-copy">Move the pointer: it carries the lamp. Everything below is a native HTML control, so Tab, Space and the arrow keys work too. Read the <a class="r3d-link" href="docs/index.html">documentation</a> or see a whole <a class="r3d-link" href="examples/site.html">example site</a>.</p>
+
+  <section>
+    <h2 data-r3d="text">Buttons</h2>
+    <div class="row">
+      <button data-r3d="button" data-r3d-material="plastic">Plastic</button>
+      <button data-r3d="button" data-r3d-material="painted">Painted</button>
+      <button data-r3d="button" data-r3d-material="iron">Iron</button>
+      <button data-r3d="button" data-r3d-material="steel">Steel</button>
+      <button data-r3d="button" data-r3d-material="brass">Brass</button>
+      <button data-r3d="button" data-r3d-material="stone">Stone</button>
+      <button data-r3d="button" data-r3d-material="wood">Wood</button>
+    </div>
+    <div class="row" style="margin-top: 36px">
+      <button data-r3d="button" data-r3d-icon="save" data-r3d-material="painted" data-r3d-color="#3f6f9e">Save</button>
+      <button data-r3d="button" data-r3d-icon="trash" aria-label="Delete" data-r3d-tip="Delete this level"></button>
+      <button data-r3d="button" data-r3d-icon="play" data-r3d-color="#26282e" data-r3d-lettering="lit" data-r3d-ink="#4fe0c0" aria-label="Play" aria-pressed="false" id="play" data-r3d-tip="Stays down while playing"></button>
+      <button data-r3d="button" data-r3d-material="painted" data-r3d-color="#3f6f9e" disabled>Disabled</button>
+      <button data-r3d="button" data-r3d-material="brass" data-r3d-pixel="2">Small</button>
+      <button data-r3d="button" data-r3d-text-scale="2">Large</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-r3d="text">Sparks and fire</h2>
+    <div class="row">
+      <button data-r3d="button" data-r3d-material="steel" onclick="Real3D.burst(this, { count: 70 })">Weld</button>
+      <button data-r3d="button" data-r3d-material="steel" onclick="Real3D.burst(this, { count: 60, color: '#5fb8ff' })">Arc</button>
+      <button data-r3d="button" data-r3d-material="stone" onclick="Real3D.burst(this, { kind: 'chips', count: 40 })">Chip</button>
+      <button data-r3d="button" data-r3d-material="brass" onclick="Real3D.powerUp()">Power cut</button>
+    </div>
+    <div class="row r3d-copy" style="margin-top: 100px">
+      <div data-r3d="panel" data-r3d-material="stone" data-r3d-fx="fire" style="width: 300px">The hearth</div>
+      <div data-r3d="panel" data-r3d-material="brass" style="width: 220px">Lit by it</div>
+      <div data-r3d="panel" data-r3d-material="steel" data-r3d-fx="sparks" style="width: 220px">A loose wire</div>
+    </div>
+  </section>
+
+  <section class="columns">
+    <div>
+      <h2 data-r3d="text">Choices</h2>
+      <div class="stack">
+        <label data-r3d="checkbox"><input type="checkbox" checked> Vertical sync</label>
+        <label data-r3d="checkbox"><input type="checkbox"> Screen shake</label>
+        <label data-r3d="switch"><input type="checkbox" role="switch" checked> Music</label>
+        <label data-r3d="switch" data-r3d-ink="#63e06a"><input type="checkbox" role="switch"> Subtitles</label>
+        <label data-r3d="switch"><input type="checkbox" role="switch" disabled> Online play</label>
+      </div>
+    </div>
+    <fieldset>
+      <legend><h2 data-r3d="text">Difficulty</h2></legend>
+      <div class="stack">
+        <label data-r3d="radio"><input type="radio" name="level"> Easy</label>
+        <label data-r3d="radio"><input type="radio" name="level" checked> Normal</label>
+        <label data-r3d="radio"><input type="radio" name="level"> Hard</label>
+      </div>
+    </fieldset>
+    <div>
+      <h2 data-r3d="text">Levels</h2>
+      <div class="stack wide">
+        <label class="r3d-labelled">Volume <span data-r3d="slider"><input type="range" value="65" id="volume"></span></label>
+        <label class="r3d-labelled">Loading <span data-r3d="progress"><progress max="100" value="65" id="loading"></progress></span></label>
+        <label class="r3d-labelled">Connecting <span data-r3d="progress" data-r3d-ink="#63e06a"><progress></progress></span></label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-r3d="text">Fields</h2>
+    <div class="columns">
+      <div class="stack wide">
+        <label class="r3d-labelled">Player name <span data-r3d="field"><input placeholder="Three letters"></span></label>
+        <label class="r3d-labelled">World <span data-r3d="field" data-r3d-material="brass"><select><option>Foundry</option><option>Quarry</option><option>Lighthouse</option></select></span></label>
+      </div>
+      <label class="r3d-labelled">Notes <span style="width: 100%" data-r3d="field" data-r3d-material="wood"><textarea rows="5">The lever by the furnace opens the east gate.</textarea></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-r3d="text">Surfaces</h2>
+    <div class="columns">
+      <div data-r3d="panel">
+        <h3 data-r3d="text" data-r3d-lettering="lit">Furnace</h3>
+        <p>Pressure <span data-r3d="badge" data-r3d-pixel="2" data-r3d-material="painted">Low</span></p>
+        <p>Panels hold any content, including other components.</p>
+        <div class="row middle" style="margin-top: 20px; gap: 14px">
+          <span data-r3d="lamp" role="img" aria-label="Power on"></span>
+          <span data-r3d="lamp" role="img" aria-label="Warning" data-r3d-ink="#ffb13b"></span>
+          <span data-r3d="lamp" role="img" aria-label="Fault: none" data-r3d-ink="#ff4a3a" data-r3d-on="false"></span>
+        </div>
+        <div class="actions"><button data-r3d="button" data-r3d-material="brass" command="show-modal" commandfor="ask">Shut down</button></div>
+      </div>
+      <div data-r3d="panel" data-r3d-material="stone"><h3 data-r3d="text" data-r3d-material="iron">Stone</h3><p>Text colour follows the material, so it stays readable on light surfaces.</p></div>
+      <div data-r3d="panel" data-r3d-variant="inset" data-r3d-material="steel"><h3 data-r3d="text" data-r3d-material="painted">Inset</h3><p>A recess for grouping, or for showing output.</p></div>
+    </div>
+  </section>
+
+  <section class="columns">
+    <div>
+      <h2 data-r3d="text">Tabs</h2>
+      <div role="tablist" aria-label="Inventory" class="r3d-tabs">
+        <button data-r3d="tab" data-r3d-material="steel" data-r3d-pixel="2" role="tab" aria-selected="true" aria-controls="t1">Tools</button>
+        <button data-r3d="tab" data-r3d-material="steel" data-r3d-pixel="2" role="tab" aria-selected="false" aria-controls="t2" tabindex="-1">Maps</button>
+        <button data-r3d="tab" data-r3d-material="steel" data-r3d-pixel="2" role="tab" aria-selected="false" aria-controls="t3" tabindex="-1">Keys</button>
+      </div>
+      <div id="t1" role="tabpanel"><p>Wrench, lantern, rope.</p></div>
+      <div id="t2" role="tabpanel" hidden><p>Foundry, lower level.</p></div>
+      <div id="t3" role="tabpanel" hidden><p>One brass key, unlabelled.</p></div>
+    </div>
+    <div>
+      <h2 data-r3d="text">Accordion</h2>
+      <details><summary data-r3d="button" data-r3d-material="wood" data-r3d-pixel="2">Controls</summary><p style="margin-top: 14px">Arrow keys move. Space jumps.</p></details>
+    </div>
+    <div>
+      <h2 data-r3d="text">Toast</h2>
+      <button data-r3d="button" data-r3d-material="steel" onclick="Real3D.toast('Game saved')">Show toast</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-r3d="text">More controls</h2>
+    <div class="r3d-grid" style="--gap: 40px">
+      <div class="r3d-stack">
+        <div class="r3d-row" style="--gap: 28px">
+          <label class="r3d-labelled">Bass <span data-r3d="knob"><input type="range" value="70" id="bass"></span></label>
+          <label class="r3d-labelled">Treble <span data-r3d="knob" data-r3d-material="brass" data-r3d-lettering="engraved"><input type="range" value="30"></span></label>
+          <label class="r3d-labelled">Gain <span data-r3d="knob" data-r3d-ink="#4fe0c0"><input type="range" value="100"></span></label>
+        </div>
+        <div class="r3d-segments" role="radiogroup" aria-label="Quality">
+          <label data-r3d="segment" data-r3d-pixel="2"><input type="radio" name="q" checked> Low</label>
+          <label data-r3d="segment" data-r3d-pixel="2"><input type="radio" name="q"> Medium</label>
+          <label data-r3d="segment" data-r3d-pixel="2"><input type="radio" name="q"> High</label>
+        </div>
+      </div>
+      <div class="r3d-stack">
+        <span class="r3d-labelled"><label for="lives">Lives</label>
+          <span class="r3d-stepper">
+            <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" data-r3d-icon="minus" data-r3d-step="-1" aria-label="Fewer lives"></button>
+            <span data-r3d="field"><input type="number" id="lives" min="1" max="9" value="3"></span>
+            <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" data-r3d-icon="plus" data-r3d-step="1" aria-label="More lives"></button>
+          </span></span>
+        <span class="r3d-labelled"><label for="code">Level code</label>
+          <span data-r3d="field"><input id="code" value="FURN" aria-invalid="true" aria-describedby="code-note"></span>
+          <span class="r3d-error" id="code-note">Codes have six letters</span></span>
+      </div>
+      <div class="r3d-stack" style="align-items: flex-start">
+        <button data-r3d="button" data-r3d-material="wood" data-r3d-icon="menu" popovertarget="actions" aria-haspopup="menu">Actions</button>
+        <div id="actions" popover role="menu" data-r3d="panel" class="r3d-menu" aria-label="Actions">
+          <button role="menuitem" tabindex="-1" onclick="Real3D.toast('Duplicated')">Duplicate</button>
+          <button role="menuitem" tabindex="-1">Rename</button>
+          <div data-r3d="divider" role="separator"></div>
+          <button role="menuitem" tabindex="-1" disabled>Delete</button>
+        </div>
+        <button data-r3d="button" data-r3d-material="iron" command="show-modal" commandfor="drawer">Drawer</button>
+        <div class="r3d-row"><span data-r3d="spinner" role="status" aria-label="Loading"></span><span class="r3d-copy">Loading the quarry</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-r3d="text">Data and messages</h2>
+    <nav class="r3d-crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Worlds</a></li><li><a href="#">Foundry</a></li><li><span aria-current="page">Scores</span></li></ol></nav>
+    <div class="r3d-grid" style="--min: 340px; margin-top: 20px; align-items: start">
+      <div data-r3d="panel" data-r3d-variant="inset"><div class="r3d-scroll"><table class="r3d-table">
+        <thead><tr><th scope="col">Player</th><th scope="col">World</th><th scope="col" class="r3d-num">Score</th></tr></thead>
+        <tbody><tr><td>ADA</td><td>Foundry</td><td class="r3d-num">48200</td></tr><tr><td>KIT</td><td>Quarry</td><td class="r3d-num">39150</td></tr><tr><td>MOE</td><td>Lighthouse</td><td class="r3d-num">20400</td></tr></tbody>
+      </table></div></div>
+      <div class="r3d-stack">
+        <div data-r3d="panel" class="r3d-alert" role="status"><span data-r3d="lamp" role="img" aria-label="Success" data-r3d-ink="#63e06a"></span><div><strong>Scores uploaded</strong><br>Three new entries.</div></div>
+        <div data-r3d="panel" class="r3d-alert" role="alert"><span data-r3d="lamp" role="img" aria-label="Problem" data-r3d-ink="#ff4a3a"></span><div><strong>Furnace too hot</strong><br>Open a vent to continue.</div></div>
+      </div>
+    </div>
+    <div data-r3d="divider" role="separator" style="margin-top: 36px"></div>
+    <nav class="r3d-pages" aria-label="Pages">
+      <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" data-r3d-icon="left" aria-label="Previous page"></button>
+      <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" aria-label="Page 1">1</button>
+      <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" aria-label="Page 2" aria-current="page">2</button>
+      <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" aria-label="Page 3">3</button>
+      <button data-r3d="button" data-r3d-material="steel" data-r3d-pixel="2" data-r3d-icon="right" aria-label="Next page"></button>
+    </nav>
+  </section>
+
+  <dialog id="drawer" data-r3d="panel" class="r3d-drawer" aria-label="Inventory">
+    <h3 data-r3d="text" data-r3d-material="brass">Inventory</h3>
+    <p>Wrench, lantern, rope.</p>
+    <form method="dialog" class="actions"><button data-r3d="button" data-r3d-material="steel">Close</button></form>
+  </dialog>
+
+  <dialog id="ask" data-r3d="panel" aria-labelledby="ask-title">
+    <h3 id="ask-title" data-r3d="text" data-r3d-material="brass">Shut it down?</h3>
+    <p>It takes ten minutes to heat up again.</p>
+    <form method="dialog" class="actions">
+      <button data-r3d="button" value="yes">Shut down</button>
+      <button data-r3d="button" data-r3d-material="steel" value="no">Keep running</button>
+    </form>
+  </dialog>
+</main>
+<script>
+  const play = document.getElementById('play');
+  play.addEventListener('click', () => play.setAttribute('aria-pressed', play.getAttribute('aria-pressed') !== 'true'));
+  document.getElementById('volume').addEventListener('input', (e) => { document.getElementById('loading').value = e.target.value; });
+</script>
+</body>
+</html>

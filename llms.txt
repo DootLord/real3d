@@ -1,0 +1,27 @@
+# real3d
+
+> Realtime-lit pixel UI components for plain HTML and React. Native elements with a WebGL rendering behind them. Full tables are in README.md. Copyable HTML and React for every component are in docs/content.js, docs/content2.js and docs/content3.js. docs/materialize.js maps every Materialize page to its equivalent here.
+
+Rules for generating code:
+- HTML: load dist/real3d.css and dist/real3d.js, then put data-r3d="<component>" on elements. No init call is needed.
+- React: import 'real3d/css' once, and components from 'real3d/react'. Do not add data-r3d attributes by hand or load real3d.js as well.
+- data-r3d values: button, tab, checkbox, radio, switch, segment, slider, knob, field, progress, text, panel, badge, lamp, spinner, divider.
+- For a whole page, put class="r3d-page" on <body> and start from examples/site.html (HTML) or examples/account.html (React).
+- React page pieces: Container, Section, Stack, Row, Grid, Navbar, Hero, Footer, AppLayout, Card, Frame, Avatar, Stat, Quote, Steps, Tag, Prose, CodeBlock, Carousel, EmptyState, Skeleton, Table, Pagination, Breadcrumbs, Menu, Drawer, Alert.
+- Pale headings suit iron and wood panels; use data-r3d-material="iron" for headings on stone.
+- checkbox, radio, switch, segment, slider, knob, field and progress go on a WRAPPER that contains the native control. Never put data-r3d on an <input>, <select>, <textarea> or <progress>.
+- Right: <label data-r3d="checkbox"><input type="checkbox"> Sound</label>
+- Wrong: <input type="checkbox" data-r3d="checkbox">
+- State comes from native attributes: disabled, checked, value, aria-pressed (toggle button), aria-selected (tab), open (details).
+- Materials: plastic, painted, iron, steel, brass, stone, wood. Lettering: engraved, raised, lit. Round button: data-r3d-shape="round".
+- Date, time, autocomplete and multiple select are fields around the native control: <span data-r3d="field"><input type="date"></span>, <input type="time">, <input list="id"> with a <datalist>, <select multiple>. Do not build your own pop-up.
+- More React: DatePicker, TimePicker, Autocomplete, ChipInput, MultiSelect, List, Fab, Reveal, Zoom, Slideshow, Parallax, Columns, Col, Contents.
+- Variants, React: SpeedDial, RangeSlider, Collapsible, Coverflow, Slide, Sheet, UserCard, Icon; Button variant="flat"; Card side/size/fab; Tabs swipe/fill; Navbar center/end/search/tabs; Table striped/centered/stack; List items with onDismiss; Drawer edge/full; Dialog footer; Input success.
+- Variants, HTML: .r3d-dial, .r3d-range, .r3d-collapsible, .r3d-coverflow, .r3d-panes, .r3d-sheet, data-r3d-swipe, data-r3d-waves, data-r3d-depth (panels, 1 to 5). Copy the markup from docs/content3.js; the structure matters.
+- <select> needs no extra work: its list is drawn and lit automatically. data-image on an <option> adds a picture.
+- Themes: theme('workshop' | 'night' | 'foundry' | 'moss' | 'daylight'). For a custom wall set --r3d-ground on :root.
+- Effects are automatic. Extra ones: burst(target, { kind, count, color }), jolt(el), powerUp(). Standing: data-r3d-fx="fire|embers|smoke|sparks" (React: fx), at most one or two on screen. Calm an area with data-r3d-effects="off".
+- color and ink take a palette name or a literal CSS colour, not var(). Palette names are in src/options.js; each also has -dark and -light.
+- Icon-only buttons and lamps need an accessible name: aria-label in HTML; aria-label on <Button>, label on <Lamp>.
+- Do not set background, border, padding or text colour on a drawn component. Use material, color and ink. Width, height and margin are fine.
+- Wrong option names and values log a console warning that lists the valid ones.

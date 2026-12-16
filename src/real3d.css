@@ -1,0 +1,831 @@
+/* real3d: layout, focus, and the plain look used until (or instead of) WebGL.
+   --r3d-unit (one art pixel), --r3d-min-w and --r3d-min-h are set by the script. */
+
+@import "./palette.css";
+
+@font-face { font-family: real3d; font-weight: 400; src: url("./fonts/real3d-400.otf") format("opentype"); font-display: block; }
+@font-face { font-family: real3d; font-weight: 700; src: url("./fonts/real3d-700.otf") format("opentype"); font-display: block; }
+
+/* Crisp at multiples of 8px: 16px makes every font pixel 2px. */
+:root { --r3d-font: real3d, ui-monospace, Consolas, monospace; }
+.r3d-copy, .r3d-labelled,
+:where([data-r3d="panel"], [data-r3d="checkbox"], [data-r3d="radio"], [data-r3d="switch"]) {
+  font: 400 16px/1.5 var(--r3d-font);
+}
+
+:where([data-r3d]) {
+  --r3d-unit: 3px;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+:where([data-r3d]:not(dialog, [popover], .r3d-tip)) { position: relative; }
+
+.r3d-canvas {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+[data-r3d]:not([data-r3d-ready]) > .r3d-canvas { visibility: hidden; }
+
+/* sparks fly above everything, flames stand on a component's top edge */
+.r3d-fx {
+  position: fixed; inset: 0 auto auto 0; z-index: 2000; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  overflow: visible; background: none; pointer-events: none; image-rendering: pixelated;
+}
+.r3d-flames { position: absolute; max-width: none; pointer-events: none; image-rendering: pixelated; }
+.r3d-dark { position: fixed; inset: 0; z-index: 1999; background: #08080c; pointer-events: none; }
+@media print { .r3d-fx, .r3d-flames { display: none; } }
+
+/* ---- button, tab, badge, lamp: the whole element is drawn */
+
+:where([data-r3d="button"], [data-r3d="tab"], [data-r3d="segment"], [data-r3d="badge"], [data-r3d="lamp"]) {
+  display: inline-block;
+  min-width: var(--r3d-min-w, 8em);
+  min-height: var(--r3d-min-h, 3.5em);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #43464d;
+  box-shadow: inset 0 2px #6a6e77, inset 0 -5px #23252a;
+  color: #fff;
+  font: 700 14px/1 ui-monospace, Consolas, monospace;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:where([data-r3d="button"], [data-r3d="tab"], [data-r3d="segment"]) {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:where([data-r3d="text"]) {
+  display: block;
+  width: fit-content;
+  min-width: var(--r3d-min-w, 0);
+  min-height: var(--r3d-min-h, 0);
+  white-space: nowrap;
+}
+:where([data-r3d="text"][data-r3d-ready]) { margin-inline: calc(var(--r3d-unit) * -10); width: var(--r3d-min-w); white-space: normal; font-size: 12px; line-height: 1; }
+:where([data-r3d="badge"], [data-r3d="lamp"]) { min-width: var(--r3d-min-w, 0); min-height: var(--r3d-min-h, 1.6em); vertical-align: middle; }
+summary[data-r3d] { list-style: none; }
+summary[data-r3d]::-webkit-details-marker { display: none; }
+
+/* The real text stays in place for screen readers; only its paint is hidden. */
+:is([data-r3d="button"], [data-r3d="tab"], [data-r3d="segment"], [data-r3d="badge"], [data-r3d="lamp"], [data-r3d="text"])[data-r3d-ready] {
+  text-shadow: none;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+}
+
+/* ---- checkbox, radio, switch: a label around a native input */
+
+:where([data-r3d="checkbox"], [data-r3d="radio"], [data-r3d="switch"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:is([data-r3d="checkbox"], [data-r3d="radio"], [data-r3d="switch"]) > input {
+  flex: none;
+  width: var(--r3d-min-w, 1.2em);
+  height: var(--r3d-min-h, 1.2em);
+  margin: 0;
+  cursor: inherit;
+}
+
+/* ---- slider, progress */
+
+:where([data-r3d="slider"], [data-r3d="progress"]) { display: inline-block; width: 240px; max-width: 100%; vertical-align: middle; }
+:is([data-r3d="slider"] > input, [data-r3d="progress"] > progress) {
+  display: block;
+  width: 100%;
+  min-width: var(--r3d-min-w, 0);
+  height: var(--r3d-min-h, 1.5em);
+  margin: 0;
+}
+[data-r3d="slider"][data-r3d-ready] > input { cursor: grab; }
+[data-r3d="slider"][data-r3d-ready] > input:active { cursor: grabbing; }
+[data-r3d="slider"][data-r3d-ready] > input::-webkit-slider-runnable-track { height: 100%; background: none; }
+[data-r3d="slider"][data-r3d-ready] > input::-moz-range-track { height: 100%; background: none; }
+[data-r3d="slider"][data-r3d-ready] > input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: calc(var(--r3d-unit) * 13); height: 100%; border: 0; background: none;
+}
+[data-r3d="slider"][data-r3d-ready] > input::-moz-range-thumb { width: calc(var(--r3d-unit) * 13); height: 100%; border: 0; background: none; }
+[data-r3d="progress"][data-r3d-ready] > progress::-webkit-progress-bar,
+[data-r3d="progress"][data-r3d-ready] > progress::-webkit-progress-value { background: none; }
+[data-r3d="progress"][data-r3d-ready] > progress::-moz-progress-bar { background: none; }
+
+/* ---- field: a frame around a native input, textarea or select */
+
+:where([data-r3d="field"]) { display: inline-block; width: 280px; max-width: 100%; vertical-align: middle; }
+[data-r3d="field"] > :is(input, textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--r3d-min-h, 2.5em);
+  margin: 0;
+  padding: calc(var(--r3d-unit) * 5.5) calc(var(--r3d-unit) * 7) calc(var(--r3d-unit) * 8.5);
+  border: 0;
+  background: #14161a;
+  color: #ffc46b;
+  caret-color: #ffc46b;
+  font: 400 16px/1.5 var(--r3d-font);
+}
+[data-r3d="field"] > textarea { min-height: 7em; max-height: 60vh; resize: vertical; field-sizing: content; }
+[data-r3d="field"] > select { padding-right: calc(var(--r3d-unit) * 21); cursor: pointer; text-overflow: ellipsis; }
+[data-r3d="field"] option { background: #1c1f24; color: #f6ead0; }
+[data-r3d="field"] ::placeholder { color: #a98a5e; opacity: 1; text-shadow: none; }
+[data-r3d="field"] :disabled { color: #a98a5e; text-shadow: none; }
+
+[data-r3d][data-r3d-ready] > :is(input, textarea, select, progress) {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* ---- panel: a surface for anything; also dialogs, toasts and tooltips */
+
+:where([data-r3d="panel"]) {
+  padding: calc(var(--r3d-unit) * 7) calc(var(--r3d-unit) * 8) calc(var(--r3d-unit) * (7 + var(--r3d-lift, 5)));
+  border: 0;
+  border-radius: 6px;
+  background: #2e3137;
+  color: var(--r3d-on-surface, #f4efe6);
+}
+[data-r3d="panel"][data-r3d-ready] { background: none; }
+dialog[data-r3d="panel"] { overflow: visible; max-width: min(560px, calc(100vw - 64px)); }
+dialog[data-r3d="panel"]::backdrop { background: rgb(12 12 18 / .6); }
+
+.r3d-toasts {
+  position: fixed;
+  inset: auto 24px 24px auto;
+  display: grid;
+  gap: 14px;
+  justify-items: end;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  z-index: 1000;
+}
+.r3d-toasts > div { max-width: min(380px, calc(100vw - 48px)); cursor: pointer; }
+
+.r3d-tip {
+  position: fixed;
+  inset: auto;
+  z-index: 1001;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  overflow: visible;
+  padding: 10px 14px 20px;
+  pointer-events: none;
+}
+
+/* ---- ordinary text: a shadow away from the lamp, a lit edge towards it */
+
+:is([data-r3d="panel"], [data-r3d="checkbox"], [data-r3d="radio"], [data-r3d="switch"])[data-r3d-ready],
+.r3d-copy, .r3d-labelled {
+  text-shadow:
+    var(--r3d-away-x, 0px) var(--r3d-away-y, 2px) 0 var(--r3d-far, rgb(0 0 0 / .85)),
+    calc(var(--r3d-away-x, 0px) * -.5) calc(var(--r3d-away-y, 2px) * -.5) 0 var(--r3d-near, rgb(255 255 255 / .22));
+}
+/* fields read like a lit display */
+[data-r3d="field"] > :is(input, textarea, select) { text-shadow: 0 0 1px rgb(255 160 50 / .7), 0 0 9px rgb(255 140 30 / .65); }
+
+/* ---- field label used by the React components and handy in plain HTML */
+
+.r3d-labelled { display: inline-grid; gap: 8px; max-width: 100%; }
+
+.r3d-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---- states */
+
+[data-r3d]:is(:disabled, [aria-disabled="true"], :has(> :disabled)) { cursor: not-allowed; }
+[data-r3d] > :disabled { cursor: not-allowed; opacity: 1; }
+
+:is([data-r3d]:focus, [data-r3d] > :focus):not(dialog) { outline: none; }
+:is([data-r3d]:focus-visible, [data-r3d] > :focus-visible):not(dialog) {
+  outline: 3px solid var(--r3d-focus, #ffd873);
+  outline-offset: 4px;
+}
+
+/* Tell the script about changes that fire no DOM event, such as the radio
+   that lost its tick, or a button inside a fieldset that was disabled. */
+@keyframes r3d-on { from { --r3d-tick: 0; } }
+@keyframes r3d-off { from { --r3d-tick: 0; } }
+@keyframes r3d-on-disabled { from { --r3d-tick: 0; } }
+@keyframes r3d-mixed { from { --r3d-tick: 0; } }
+@keyframes r3d-off-disabled { from { --r3d-tick: 0; } }
+[data-r3d]:is(:enabled, summary), [data-r3d] > :enabled { animation: r3d-off 1ms; }
+[data-r3d]:disabled, [data-r3d] > :disabled { animation: r3d-off-disabled 1ms; }
+[data-r3d] > :enabled:checked, details[open] > summary[data-r3d] { animation: r3d-on 1ms; }
+[data-r3d="checkbox"] > :enabled:indeterminate { animation: r3d-mixed 1ms; }
+[data-r3d] > :disabled:checked { animation: r3d-on-disabled 1ms; }
+
+@media (forced-colors: active) {
+  .r3d-canvas { display: none; }
+  [data-r3d="text"][data-r3d-ready] { color: CanvasText; font-size: inherit; }
+  :is([data-r3d="button"], [data-r3d="tab"], [data-r3d="segment"], [data-r3d="badge"], [data-r3d="lamp"])[data-r3d-ready] {
+    color: ButtonText; border: 1px solid ButtonText; background: ButtonFace;
+  }
+  [data-r3d][data-r3d-ready] > :is(input, textarea, select, progress) { appearance: auto; -webkit-appearance: auto; border: 1px solid ButtonText; }
+  [data-r3d="panel"][data-r3d-ready] { border: 1px solid CanvasText; background: Canvas; }
+}
+
+/* ---- segmented control: radios whose labels are the keys */
+
+.r3d-segments { display: inline-flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; border: 0; }
+:where([data-r3d="segment"]) { position: relative; }
+[data-r3d="segment"] > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+:is([data-r3d="segment"], [data-r3d="knob"]):has(:focus-visible) { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: 2px; }
+:is([data-r3d="segment"], [data-r3d="knob"]) > input:focus-visible { outline: none; }
+
+/* ---- knob, spinner, divider */
+
+:where([data-r3d="knob"]) { display: inline-block; cursor: ns-resize; touch-action: none; }
+[data-r3d="knob"] > input { display: block; width: var(--r3d-min-w, 6em); height: var(--r3d-min-h, 1.5em); margin: 0; }
+[data-r3d="knob"][data-r3d-ready] > input { opacity: 0; pointer-events: none; }
+:where([data-r3d="spinner"]) { display: inline-block; width: var(--r3d-min-w, 2em); height: var(--r3d-min-h, 2em); vertical-align: middle; }
+:where([data-r3d="divider"]) { display: block; width: 100%; height: var(--r3d-min-h, 4px); margin: 20px 0; }
+[data-r3d="divider"]:not([data-r3d-ready]) { background: #23252a; }
+
+/* ---- number stepper, hints and errors */
+
+.r3d-stepper { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.r3d-stepper > [data-r3d="field"] { width: 110px; }
+.r3d-stepper input { text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.r3d-stepper input::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+.r3d-hint { color: var(--r3d-hint, #d8d2c4); }
+.r3d-error { color: var(--r3d-error, #ffa79a); }
+.r3d-error::before { content: "! "; font-weight: 700; }
+
+/* ---- menu: a popover panel of plain items */
+
+:is(.r3d-menu, .r3d-pop)[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 200px;
+  overflow: visible;
+  padding: calc(var(--r3d-unit) * 5) calc(var(--r3d-unit) * 4) calc(var(--r3d-unit) * 9);
+}
+.r3d-menu [role^="menuitem"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.r3d-menu [role^="menuitem"]:is(:hover, :focus) { outline: none; background: #ffb13b; color: #1d1512; text-shadow: none; }
+.r3d-menu [role^="menuitem"]:is(:disabled, [aria-disabled="true"]) { background: none; color: inherit; opacity: .5; cursor: not-allowed; }
+.r3d-menu [role="separator"] { margin: 6px 0; }
+
+/* ---- drawer: a dialog on the side of the window */
+
+dialog.r3d-drawer[data-r3d="panel"] {
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 48px));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+}
+dialog.r3d-drawer[data-side="left"] { margin: 0 auto 0 0; }
+
+/* ---- alert, table, breadcrumbs, links */
+
+.r3d-alert { display: flex; gap: 16px; align-items: flex-start; }
+.r3d-alert > [data-r3d="lamp"] { flex: none; }
+.r3d-alert > div { flex: 1; min-width: 0; }
+
+.r3d-scroll { overflow: auto; scrollbar-color: #8b8f98 transparent; }
+.r3d-table { width: 100%; border-collapse: collapse; font: 400 16px/1.5 var(--r3d-font); }
+.r3d-table caption { padding: 0 8px 8px; text-align: left; font-weight: 700; }
+.r3d-table :is(th, td) { padding: 8px; text-align: left; vertical-align: top; }
+.r3d-table th { font-weight: 700; color: #ffc46b; white-space: nowrap; }
+.r3d-table thead th { border-bottom: 2px solid rgb(255 255 255 / .25); }
+.r3d-table tbody tr + tr :is(th, td) { border-top: 2px solid rgb(255 255 255 / .08); }
+.r3d-table tbody tr:hover { background: rgb(255 196 107 / .1); }
+.r3d-table .r3d-num { text-align: right; }
+.r3d-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; }
+.r3d-table th button:focus-visible, .r3d-link:focus-visible, .r3d-crumbs a:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: 3px; }
+.r3d-table th button::after { content: " ↓"; opacity: 0; }
+.r3d-table .r3d-num button::after { float: left; margin-right: 8px; }
+.r3d-table th[aria-sort] button::after { opacity: 1; }
+.r3d-table th[aria-sort="ascending"] button::after { content: " ↑"; }
+
+.r3d-link, .r3d-crumbs a { color: var(--r3d-link, #ffd08a); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.r3d-crumbs { font: 400 16px/1.5 var(--r3d-font); text-shadow: 0 2px 0 var(--r3d-page-shadow, rgb(0 0 0 / .85)); }
+.r3d-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
+.r3d-crumbs li + li::before { content: "/"; margin: 0 10px; opacity: .6; }
+.r3d-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+a[data-r3d] { text-decoration: none; }
+
+/* ---- layout: set --gap on any of them; --min is the narrowest grid column */
+
+.r3d-stack { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap, 20px); }
+.r3d-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, 20px); }
+.r3d-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 260px)), 1fr)); gap: var(--gap, 28px); }
+
+/* ======================================================= whole pages ==== */
+
+/* Put r3d-page on <body>. --r3d-ground is the wall everything is mounted on. */
+html:has(> .r3d-page) { overflow-x: hidden; scroll-padding-top: 110px; }
+:where(:root) { --r3d-ground: #454a50; --r3d-text: #f0ece4; }
+.r3d-page {
+  box-sizing: border-box;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--r3d-text);
+  font: 400 16px/1.5 var(--r3d-font);
+  text-shadow: 0 2px 0 var(--r3d-page-shadow, rgb(0 0 0 / .6));
+  background:
+    radial-gradient(circle 560px at var(--r3d-light-x, 35%) var(--r3d-light-y, 12%), rgb(255 214 160 / .17), transparent) fixed,
+    var(--r3d-ground);
+}
+.r3d-page :where(p, ul, ol, dl, h1, h2, h3, h4, figure, blockquote) { margin-block: 0; }
+.r3d-page :where(h1, h2, h3, h4) { font-size: 24px; line-height: 1.25; }
+
+.r3d-container { box-sizing: border-box; width: 100%; max-width: var(--max, 1160px); margin-inline: auto; padding-inline: clamp(20px, 4vw, 40px); }
+.r3d-section { padding-block: clamp(48px, 8vw, 88px); }
+.r3d-section > .r3d-container, .r3d-section.r3d-container { display: flex; flex-direction: column; gap: 28px; }
+.r3d-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.r3d-lead { max-width: 58ch; }
+.r3d-skip { position: absolute; left: -999px; z-index: 100; padding: 10px 14px; background: #14161a; color: #ffc46b; }
+.r3d-skip:focus { left: 12px; top: 12px; }
+
+/* ---- navbar: the links fold behind .r3d-nav-toggle on narrow screens */
+
+.r3d-navbar[data-r3d="panel"] {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px;
+  padding: calc(var(--r3d-unit) * 4) calc(var(--r3d-unit) * 8) calc(var(--r3d-unit) * 9);
+}
+.r3d-brand { color: inherit; text-decoration: none; }
+.r3d-brand:not([data-r3d]) { font-weight: 700; }
+.r3d-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; flex: 1; }
+.r3d-nav a:not([data-r3d]) { padding: 6px 2px; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+.r3d-nav a:not([data-r3d]):hover { border-color: rgb(255 196 107 / .5); }
+.r3d-nav a:not([data-r3d])[aria-current] { font-weight: 700; border-color: #ffc46b; }
+:is(.r3d-nav, .r3d-footer, .r3d-sidebar, .r3d-prose, .r3d-card) a:not([data-r3d]):focus-visible, .r3d-brand:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: 3px; }
+[data-r3d].r3d-nav-toggle { display: none; margin-left: auto; }
+@media (max-width: 760px) {
+  .r3d-navbar[data-r3d="panel"] { position: relative; }
+  [data-r3d].r3d-nav-toggle { display: inline-block; }
+  .r3d-nav { display: none; order: 9; flex: 1 0 100%; flex-direction: column; align-items: flex-start; padding-block: 8px; }
+  .r3d-navbar[data-open] .r3d-nav { display: flex; }
+}
+
+/* ---- hero and footer */
+
+.r3d-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 40px 56px; align-items: center; padding-block: clamp(48px, 8vw, 96px); }
+.r3d-hero > * { min-width: 0; }
+.r3d-footer[data-r3d="panel"] { padding: 40px 0 56px; }
+.r3d-footer a, .r3d-prose a { color: var(--r3d-link, #ffd08a); text-underline-offset: 4px; }
+.r3d-footer ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+
+/* ---- card, framed image, avatar */
+
+.r3d-card { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; min-width: 0; }
+.r3d-card > .r3d-row:last-child { margin-top: auto; padding-top: 8px; }
+.r3d-frame[data-r3d="panel"] { display: block; box-sizing: border-box; margin: 0; padding: calc(var(--r3d-unit) * 4) calc(var(--r3d-unit) * 4) calc(var(--r3d-unit) * 7); }
+.r3d-frame > :is(img, video) { display: block; width: 100%; height: auto; object-fit: cover; image-rendering: pixelated; }
+.r3d-frame > figcaption { padding: 10px 8px 4px; }
+.r3d-avatar[data-r3d="panel"] {
+  flex: none; display: inline-grid; place-items: center; box-sizing: border-box;
+  width: var(--size, 72px); height: calc(var(--size, 72px) + var(--r3d-unit) * 3);
+  padding: calc(var(--r3d-unit) * 4) calc(var(--r3d-unit) * 4) calc(var(--r3d-unit) * 7);
+  color: #ffc46b; font-weight: 700;
+}
+.r3d-avatar > img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+
+/* ---- stat, quote, steps, tag, empty, skeleton */
+
+.r3d-stat { display: grid; gap: 6px; justify-items: start; }
+.r3d-quote { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+.r3d-quote footer { display: flex; align-items: center; gap: 14px; }
+.r3d-steps { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.r3d-steps > li { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; align-items: start; }
+.r3d-tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; background: #14161a; color: #ffc46b; box-shadow: inset 0 2px 0 rgb(0 0 0 / .6), 0 2px 0 rgb(255 255 255 / .14); text-shadow: none; }
+.r3d-tag button { padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.r3d-tag button:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); }
+.r3d-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-block: 28px; text-align: center; }
+.r3d-skeleton { display: block; height: 16px; background: repeating-conic-gradient(rgb(255 255 255 / .16) 0 25%, rgb(255 255 255 / .06) 0 50%) 0 0 / 6px 6px; animation: r3d-pulse 1.4s steps(4) infinite alternate; }
+@keyframes r3d-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .r3d-skeleton { animation: none; } }
+
+/* ---- article text and code */
+
+.r3d-prose { max-width: 68ch; }
+.r3d-prose > * + * { margin-top: 18px; }
+.r3d-prose > :is(h2, h3)[data-r3d] { margin-top: 32px; }
+.r3d-prose :is(ul, ol) { padding-left: 28px; }
+.r3d-prose li + li { margin-top: 6px; }
+.r3d-prose ul > li::marker { content: "• "; color: #ffc46b; }
+.r3d-prose code { padding: 2px 6px; background: #14161a; color: #ffc46b; font: inherit; }
+.r3d-code[data-r3d="panel"] pre { margin: 0; overflow-x: auto; color: #ffc46b; font: 400 16px/1.5 ui-monospace, Consolas, monospace; text-shadow: 0 0 9px rgb(255 140 30 / .5); scrollbar-color: #8b8f98 transparent; }
+.r3d-code[data-r3d="panel"] code { padding: 0; background: none; }
+[data-r3d="field"] > input::file-selector-button { margin-right: 14px; padding: 0 10px; border: 0; background: #ffc46b; color: #1d1512; font: inherit; cursor: pointer; }
+
+/* ---- carousel */
+
+.r3d-carousel { display: grid; gap: 12px; min-width: 0; }
+.r3d-track { display: flex; gap: 28px; margin: 0 -24px; padding: 20px 24px 48px; overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; list-style: none; scrollbar-color: #8b8f98 transparent; }
+.r3d-track > * { flex: 0 0 min(var(--item, 340px), 82vw); scroll-snap-align: start; }
+
+/* ---- app layout: a sidebar beside the content, above it on narrow screens */
+
+.r3d-app { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+.r3d-sidebar nav { display: grid; gap: 4px; margin-top: 14px; }
+.r3d-sidebar a:not([data-r3d]) { padding: 8px 12px; color: inherit; text-decoration: none; }
+.r3d-sidebar a:not([data-r3d]):hover { background: rgb(255 196 107 / .16); }
+.r3d-sidebar a:not([data-r3d])[aria-current] { background: #ffb13b; color: #1d1512; text-shadow: none; }
+@media (max-width: 860px) { .r3d-app { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- our own list for <select>, and pictures in lists of options */
+
+.r3d-options { max-height: 340px; overflow-y: auto; scrollbar-color: #8b8f98 transparent; }
+.r3d-pop .r3d-options [role="option"] { display: flex; align-items: center; gap: 12px; }
+.r3d-pop [role="option"] > img { width: 32px; height: 32px; object-fit: cover; image-rendering: pixelated; }
+.r3d-pop [role="option"][aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.r3d-options strong { display: block; padding: 8px 12px 2px; color: #ffc46b; }
+.r3d-cal-title { padding: 6px 10px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-shadow: inherit; cursor: pointer; }
+.r3d-cal-title:hover { background: rgb(255 196 107 / .22); }
+.r3d-cal-title:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); }
+.r3d-cal.r3d-months { min-width: 280px; }
+.r3d-cal.r3d-months > [role="row"] { grid-template-columns: repeat(3, 1fr); }
+.r3d-cal.r3d-months button { min-height: 56px; }
+.r3d-success { color: var(--r3d-success, #9be38a); }
+.r3d-success::before { content: "✓ "; }
+[data-r3d-theme="light"] .r3d-page { --r3d-success: #1d5c17; }
+[data-r3d-theme="light"] .r3d-page [data-r3d="panel"] { --r3d-success: #9be38a; }
+
+/* ---- range: two sliders on one track */
+
+.r3d-range { display: inline-grid; width: 240px; max-width: 100%; vertical-align: middle; }
+.r3d-range > [data-r3d="slider"] { grid-area: 1 / 1; width: 100%; pointer-events: none; }
+.r3d-range > [data-r3d="slider"] > input::-webkit-slider-thumb { pointer-events: auto; }
+.r3d-range > [data-r3d="slider"] > input::-moz-range-thumb { pointer-events: auto; }
+
+/* ---- speed dial and toolbar. Put r3d-fab on it to fix it to the corner. */
+
+.r3d-dial { position: relative; display: inline-flex; width: max-content; }
+.r3d-dial.r3d-fab { position: fixed; }
+.r3d-dial[data-open] { z-index: 60; }
+.r3d-dial > [role="group"] { position: absolute; display: flex; gap: 8px; }
+.r3d-dial:not([data-side], [data-toolbar]) > [role="group"], .r3d-dial[data-side="up"] > [role="group"] { flex-direction: column-reverse; align-items: center; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; }
+.r3d-dial[data-side="down"] > [role="group"] { flex-direction: column; align-items: center; top: calc(100% + 10px); left: 50%; translate: -50% 0; }
+.r3d-dial[data-side="left"] > [role="group"] { flex-direction: row-reverse; align-items: center; right: calc(100% + 10px); top: 50%; translate: 0 -50%; }
+.r3d-dial[data-side="right"] > [role="group"] { align-items: center; left: calc(100% + 10px); top: 50%; translate: 0 -50%; }
+/* a bridge, so the pointer can cross the gap without closing it */
+.r3d-dial[data-open] > [role="group"]::after { content: ""; position: absolute; inset: -14px; z-index: -1; }
+.r3d-dial:not([data-open]) > [role="group"] { visibility: hidden; pointer-events: none; }
+.r3d-dial[data-toolbar] > [role="group"] { position: fixed; inset: auto 0 0 0; z-index: 61; justify-content: space-evenly; align-items: center; padding-bottom: 24px; }
+.r3d-fab-half { position: absolute; right: 28px; bottom: -34px; z-index: 2; }
+.r3d-fab-half.r3d-fab-top { bottom: auto; top: -34px; }
+
+/* ---- coverflow: a ring of things, the front one live */
+
+.r3d-coverflow { position: relative; height: var(--height, 360px); padding-bottom: 64px; overflow: clip; overflow-clip-margin: 40px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; isolation: isolate; }
+.r3d-coverflow:active { cursor: grabbing; }
+.r3d-ring { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; }
+.r3d-ring > * { position: absolute; left: 50%; top: 24px; width: var(--item, 280px); max-width: 72vw; transform: translate(-50%, 0); transform-origin: 50% 60%; }
+.r3d-ring img { -webkit-user-drag: none; }
+.r3d-coverflow > .r3d-row { position: absolute; inset: auto 0 0; z-index: 101; justify-content: center; }
+.r3d-coverflow:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: 4px; }
+
+/* ---- slides: dots, captions, the whole window */
+
+.r3d-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.r3d-dots > button { width: 18px; height: 18px; padding: 0; border: 3px solid #14161a; background: #5d6270; cursor: pointer; }
+.r3d-dots > button[aria-current] { background: #ffb13b; box-shadow: 0 0 12px rgb(255 160 50 / .8); }
+.r3d-dots > button:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: 2px; }
+.r3d-slide { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); margin: 0; height: var(--height, auto); overflow: clip; }
+.r3d-slide > * { grid-area: 1 / 1; min-width: 0; }
+.r3d-slide > img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.r3d-caption { z-index: 1; align-self: end; padding: 20px 28px 28px; color: #f4efe6; text-shadow: 0 2px 0 rgb(0 0 0 / .85); background: repeating-conic-gradient(rgb(10 10 14 / .85) 0 25%, rgb(10 10 14 / .5) 0 50%) 0 0 / 6px 6px; }
+.r3d-caption.r3d-middle { align-self: center; }
+.r3d-slideshow.r3d-full-slides { position: relative; gap: 0; }
+.r3d-full-slides > .r3d-track { margin: 0; padding: 0; gap: 0; scroll-padding: 0; }
+.r3d-full-slides > .r3d-track > * { --height: 100dvh; }
+.r3d-full-slides > .r3d-row { position: absolute; inset: auto 0 24px; justify-content: center; z-index: 2; }
+
+/* ---- tabs: full width, swipeable */
+
+.r3d-tabs-fill { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; }
+.r3d-tabs-fill > * { flex: 1 0 auto; }
+.r3d-panes { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; gap: 24px; padding-bottom: 24px; }
+.r3d-panes > * { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
+
+/* ---- collapsible: a stack of sections. name= on them keeps one open. */
+
+.r3d-collapsible { display: grid; }
+.r3d-collapsible > details { display: block; }
+.r3d-collapsible > details > summary[data-r3d="panel"] { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.r3d-collapsible > details > summary[data-r3d="panel"]::after { content: "▸"; margin-left: auto; color: #ffc46b; font-size: 24px; line-height: 1; }
+.r3d-collapsible > details[open] > summary[data-r3d="panel"]::after { rotate: 90deg; }
+.r3d-collapsible > details > summary > .r3d-end ~ *, .r3d-collapsible > details > summary > .r3d-end { margin-left: auto; }
+.r3d-collapsible > details > summary:has(> .r3d-end)::after { margin-left: 0 !important; }
+.r3d-collapsible > details > :not(summary) { padding: 12px 28px 28px; }
+.r3d-popout > details { margin-inline: 24px; transition: margin 200ms steps(6); }
+.r3d-popout > details[open] { margin: 18px 0; }
+
+/* ---- dialogs: a footer that stays, a sheet from below, the whole window */
+
+dialog.r3d-fixed-footer[data-r3d="panel"][open] { display: flex; flex-direction: column; max-height: min(640px, calc(100dvh - 48px)); box-sizing: border-box; }
+.r3d-fixed-footer > .r3d-scroll { flex: 1; min-height: 0; }
+.r3d-fixed-footer > :last-of-type:is(footer, form, .r3d-row) { flex: none; padding-top: 14px; }
+dialog.r3d-sheet[data-r3d="panel"] { box-sizing: border-box; width: 100%; max-width: none; max-height: 70dvh; margin: auto 0 0; }
+dialog.r3d-drawer.r3d-full[data-r3d="panel"] { width: 100vw; }
+.r3d-user { display: grid; gap: 4px; justify-items: start; padding-bottom: 14px; }
+
+/* ---- toast with a button, menu rows with something at the end */
+
+.r3d-toasts > .r3d-toast-action { display: flex; align-items: center; gap: 18px; }
+.r3d-toasts > div, [data-r3d-swipe] { touch-action: pan-y; }
+.r3d-menu [role^="menuitem"]:has(> *) { display: flex; align-items: center; gap: 12px; }
+.r3d-menu [role^="menuitem"] > [data-r3d]:last-child:not(:first-child) { margin-left: auto; }
+
+/* ---- navbar: logo in the middle, links at the end, search, a second row */
+
+.r3d-nav-end { justify-content: flex-end; }
+@media (min-width: 761px) {
+  .r3d-navbar.r3d-nav-center { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .r3d-nav-center > .r3d-brand { grid-column: 2; grid-row: 1; }
+  .r3d-nav-center > .r3d-nav { grid-row: 1; flex-wrap: nowrap; }
+}
+.r3d-navbar > .r3d-tabs, .r3d-nav-extra { flex: 1 0 100%; grid-column: 1 / -1; }
+.r3d-nav-search { flex: 0 1 320px; min-width: 180px; }
+.r3d-nav-search > [data-r3d="field"] { width: 100%; }
+
+/* ---- cards: sideways, fixed heights, actions that stay at the bottom */
+
+.r3d-card { position: relative; }
+.r3d-card-side { display: grid; grid-template-columns: minmax(120px, 2fr) 3fr; gap: 20px; align-items: start; }
+.r3d-card-side > :not(.r3d-frame) { min-width: 0; }
+.r3d-card-small { height: 320px; } .r3d-card-medium { height: 420px; } .r3d-card-large { height: 540px; }
+:is(.r3d-card-small, .r3d-card-medium, .r3d-card-large) > :is(p, .r3d-scroll) { min-height: 0; overflow: auto; scrollbar-color: #8b8f98 transparent; }
+
+/* ---- tables */
+
+.r3d-striped tbody tr:nth-child(odd) { background: rgb(255 255 255 / .06); }
+.r3d-table.r3d-centered :is(th, td) { text-align: center; }
+.r3d-table.r3d-plain tbody tr:hover { background: none; }
+@media (max-width: 760px) {
+  .r3d-table-stack thead { position: absolute; clip-path: inset(50%); }
+  .r3d-table-stack :is(tbody, tr, td) { display: block; }
+  .r3d-table-stack td { display: flex; justify-content: space-between; gap: 20px; border: 0 !important; text-align: right; }
+  .r3d-table-stack td::before { content: attr(data-label); color: #ffc46b; font-weight: 700; }
+  .r3d-table-stack tr + tr { border-top: 2px solid rgb(255 255 255 / .2); }
+}
+
+/* ---- pictures, video, type */
+
+.r3d-img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+.r3d-round { aspect-ratio: 1; object-fit: cover; image-rendering: pixelated; clip-path: var(--r3d-circle); }
+.r3d-video { position: relative; aspect-ratio: var(--ratio, 16 / 9); }
+.r3d-video > :is(iframe, video, object, embed) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.r3d-flow { font-size: 16px; line-height: 1.5; }
+@media (min-width: 900px) { .r3d-flow { font-size: 24px; } }
+.r3d-prose blockquote:not([data-r3d]), .r3d-blockquote { margin-inline: 0; padding: 6px 0 6px 20px; border-left: 6px solid #ffb13b; }
+.r3d-tag > img { width: 28px; height: 28px; margin: -2px 0 -2px -8px; object-fit: cover; image-rendering: pixelated; }
+:where([data-r3d="text"][data-r3d-icon]:empty), [data-r3d="text"].r3d-icon { display: inline-block; vertical-align: middle; }
+[data-r3d="text"].r3d-icon { margin-block: calc(var(--r3d-unit) * -6); }
+
+/* ---- sticky footer, columns that start further in, more helpers */
+
+.r3d-sticky-footer { display: flex; flex-direction: column; }
+.r3d-sticky-footer > main { flex: 1 0 auto; }
+.r3d-cols > [style*="--at"] { grid-column: var(--at) / span var(--span, 12); }
+.r3d-cols > [style*="--order"] { order: var(--order); }
+@media (max-width: 760px) { .r3d-cols > [style*="--at"] { grid-column: span var(--small, 12); } .r3d-cols > [style*="--order"] { order: 0; } }
+@media (min-width: 761px) and (max-width: 1080px) { .r3d-cols > [style*="--medium"] { grid-column: span var(--medium); } .r3d-hide-medium { display: none !important; } }
+.r3d-align { display: flex; align-items: center; }
+.r3d-text-left { text-align: left; } .r3d-text-center { text-align: center; } .r3d-text-right { text-align: right; }
+.r3d-float-left { float: left; } .r3d-float-right { float: right; }
+.r3d-block { width: 100%; }
+[data-r3d-waves]:not([data-r3d]) { cursor: pointer; }
+.r3d-hover:is([data-r3d], a, button) { cursor: pointer; }
+
+/* A pale wall needs dark text, but the panels on it keep their own. */
+[data-r3d-theme="light"] .r3d-page { --r3d-page-shadow: rgb(255 255 255 / .45); --r3d-link: #7a2f00; --r3d-hint: #4d463c; --r3d-error: #96160a; --r3d-focus: #7a2f00; }
+[data-r3d-theme="light"] .r3d-page :is(.r3d-copy, .r3d-labelled):not([data-r3d="panel"] *) { --r3d-far: rgb(255 255 255 / .45); --r3d-near: transparent; }
+[data-r3d-theme="light"] .r3d-page [data-r3d="panel"] { --r3d-link: #ffd08a; --r3d-hint: #d8d2c4; --r3d-error: #ffa79a; --r3d-focus: #ffd873; }
+
+/* ---- pop-ups that belong to a field: calendar, clock, suggestions */
+
+.r3d-pop { width: max-content; max-width: calc(100vw - 16px); box-sizing: border-box; }
+.r3d-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; }
+.r3d-cal > [role="row"] { display: grid; grid-template-columns: repeat(7, minmax(40px, 1fr)); }
+.r3d-cal [role="columnheader"] { padding: 4px 0; text-align: center; color: #ffc46b; }
+.r3d-pop :is(.r3d-cal button, [role="option"]) {
+  display: block; box-sizing: border-box; min-height: 36px; margin: 0; padding: 4px 12px; border: 0; background: none;
+  color: inherit; font: inherit; text-shadow: inherit; text-align: left; cursor: pointer;
+}
+.r3d-cal button { padding: 4px 0 !important; text-align: center !important; }
+.r3d-cal [data-other] { opacity: .55; }
+.r3d-cal [aria-current="date"] { box-shadow: inset 0 -3px #ffc46b; }
+.r3d-cal button:disabled { opacity: .3; text-decoration: line-through; cursor: not-allowed; }
+.r3d-pop :is(.r3d-cal button:not(:disabled), [role="option"]):hover { background: rgb(255 196 107 / .22); }
+.r3d-pop :is(.r3d-cal button, [role="option"])[aria-selected="true"] { background: #ffb13b; color: #1d1512; text-shadow: none; opacity: 1; }
+.r3d-pop :is(.r3d-cal button, [role="option"]):focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: -3px; }
+.r3d-clock { display: flex; gap: 8px; }
+.r3d-clock-column { flex: 1; min-width: 96px; max-height: 252px; overflow-y: auto; scrollbar-color: #8b8f98 transparent; }
+.r3d-clock-column > button { width: 100%; }
+[data-r3d="field"] > :is(input[type="date"], input[type="time"], input[type="file"], input[list], input[data-r3d-list]),
+[data-r3d="field"][data-r3d-icon] > input { padding-right: calc(var(--r3d-unit) * 21); }
+[data-r3d="field"] > input:is([type="date"], [type="time"]) { cursor: pointer; }
+[data-r3d="field"] > input::-webkit-calendar-picker-indicator { display: none !important; }
+[data-r3d="field"] > select[multiple] { padding-right: calc(var(--r3d-unit) * 7); overflow-y: auto; clip-path: inset(calc(var(--r3d-unit) * 3) calc(var(--r3d-unit) * 3) calc(var(--r3d-unit) * 6)); scrollbar-color: #8b8f98 transparent; }
+[data-r3d="field"] > select[multiple] option { padding: 6px 8px; background: none; color: inherit; }
+[data-r3d="field"] > select[multiple] option:checked { background: #ffb13b linear-gradient(#ffb13b, #ffb13b); color: #1d1512; }
+
+/* ---- chip input */
+
+.r3d-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 100%; }
+.r3d-chips > [data-r3d="field"] { flex: 1 1 200px; }
+
+/* ---- floating button, pulse */
+
+.r3d-fab { position: fixed; right: 28px; bottom: 28px; z-index: 60; }
+.r3d-pulse::after {
+  content: ""; position: absolute; inset: 0; border-radius: var(--r3d-round, 6px); pointer-events: none;
+  outline: 3px solid #ffc46b;
+  animation: r3d-ring 1.6s steps(8) infinite;
+}
+.r3d-pulse[data-r3d-shape="round"] { --r3d-round: 50%; }
+@keyframes r3d-ring { from { outline-offset: 0; opacity: .9; } to { outline-offset: 24px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r3d-pulse::after { animation: none; outline-offset: 6px; } }
+
+/* ---- list: rows with something at either end */
+
+.r3d-list { margin: 0; padding: 0; list-style: none; }
+.r3d-list > li { display: flex; align-items: center; gap: 16px; padding: 10px 12px; }
+.r3d-list > li + li { border-top: 2px solid rgb(255 255 255 / .1); box-shadow: 0 -2px rgb(0 0 0 / .35); }
+.r3d-list > li > .r3d-grow { flex: 1; min-width: 0; }
+.r3d-list > li.r3d-list-title { color: #ffc46b; font-weight: 700; }
+.r3d-list > li:has(> :is(a, button):not([data-r3d])) { padding: 0; }
+.r3d-list > li > :is(a, button):not([data-r3d]) {
+  display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: 100%; padding: 10px 12px; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; text-decoration: none; text-shadow: inherit; cursor: pointer;
+}
+.r3d-list > li > :is(a, button):not([data-r3d]):hover { background: rgb(255 196 107 / .16); }
+.r3d-list > li > :is(a, button):not([data-r3d])[aria-current] { background: #ffb13b; color: #1d1512; text-shadow: none; }
+.r3d-list > li > :is(a, button):not([data-r3d]):focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: -3px; }
+
+/* ---- card with a second face: a <details class="r3d-reveal"> last in the card */
+
+.r3d-reveal { margin-top: auto; }
+.r3d-reveal > summary { z-index: 2; width: fit-content; }
+.r3d-reveal > [data-r3d="panel"] { position: absolute; inset: 0; z-index: 1; box-sizing: border-box; padding-bottom: 96px; }
+
+/* ---- pictures: zoom, slideshow, parallax */
+
+.r3d-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: zoom-in; }
+.r3d-zoom:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); outline-offset: 4px; }
+.r3d-zoom img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+dialog.r3d-lightbox[data-r3d="panel"] { max-width: calc(100vw - 32px); }
+.r3d-lightbox .r3d-frame > img { width: min(960px, 100vw - 130px, 105dvh); max-height: 72dvh; object-fit: contain; }
+.r3d-lightbox > form { margin-top: 14px; text-align: center; }
+.r3d-slideshow > .r3d-track { gap: 48px; padding-bottom: 28px; scrollbar-width: none; }
+.r3d-slideshow > .r3d-track > * { flex-basis: 100%; min-width: 0; }
+.r3d-parallax { position: relative; height: var(--height, 380px); overflow: clip; display: grid; place-items: center; }
+.r3d-parallax > img { position: absolute; top: 0; left: 0; width: 100%; height: 135%; object-fit: cover; image-rendering: pixelated; }
+.r3d-parallax > :not(img) { position: relative; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .r3d-parallax > img { animation: r3d-parallax linear both; animation-timeline: view(); }
+  }
+}
+@keyframes r3d-parallax { from { translate: 0 -25.9%; } to { translate: 0 0; } }
+
+/* ---- spotlight: the page goes dark apart from one thing */
+
+dialog.r3d-spotlight {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: radial-gradient(circle at var(--x) var(--y), transparent var(--r), rgb(12 12 18 / .45) var(--r) calc(var(--r) + 12px), rgb(12 12 18 / .82) calc(var(--r) + 12px));
+}
+dialog.r3d-spotlight::backdrop { background: none; }
+.r3d-spotlight > [data-r3d="panel"] { position: absolute; box-sizing: border-box; width: max-content; max-width: min(340px, calc(100vw - 24px)); }
+.r3d-spotlight p { margin: 6px 0 14px; }
+
+/* ---- twelve columns, pinning and small helpers
+   <div class="r3d-cols"><div style="--span: 8">…  --small is the width on phones. */
+
+.r3d-cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap, 28px); }
+.r3d-cols > * { grid-column: span var(--span, 12); min-width: 0; }
+@media (max-width: 760px) { .r3d-cols { column-gap: 12px; } .r3d-cols > * { grid-column: span var(--small, 12); } .r3d-hide-small { display: none !important; } }
+@media (min-width: 761px) { .r3d-hide-large { display: none !important; } }
+.r3d-pin { position: sticky; top: var(--top, 24px); align-self: start; }
+.r3d-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r3d-grow { flex: 1; min-width: 0; }
+.r3d-end { margin-left: auto; }
+.r3d-toc { display: grid; gap: 4px; }
+.r3d-toc a { padding: 4px 12px; border-left: 3px solid rgb(255 255 255 / .18); color: inherit; text-decoration: none; }
+.r3d-toc a:hover { border-color: rgb(255 196 107 / .6); }
+.r3d-toc a[aria-current] { border-color: var(--r3d-link, #ffc46b); color: var(--r3d-link, #ffc46b); }
+.r3d-toc a:focus-visible { outline: 3px solid var(--r3d-focus, #ffd873); }
+
+/* ================================================== movement ==========
+   Stepped, like sprite frames. The script relights whatever is moving.
+   --r3d-speed sets the pace; reduced motion turns all of it off. */
+
+:root { --r3d-speed: 260ms; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-r3d="panel"], :is(.r3d-menu, .r3d-pop)[popover] {
+    transition: translate var(--r3d-speed) steps(12), clip-path var(--r3d-speed) steps(12), opacity var(--r3d-speed) steps(5),
+      display var(--r3d-speed) allow-discrete, overlay var(--r3d-speed) allow-discrete;
+  }
+  dialog[data-r3d="panel"]::backdrop {
+    transition: opacity var(--r3d-speed) steps(5), display var(--r3d-speed) allow-discrete, overlay var(--r3d-speed) allow-discrete;
+  }
+  dialog[data-r3d="panel"]:not([open])::backdrop { opacity: 0; }
+  @starting-style { dialog[data-r3d="panel"][open]::backdrop { opacity: 0; } }
+
+  /* dialogs drop in */
+  dialog[data-r3d="panel"]:not([open]) { translate: 0 -48px; opacity: 0; }
+  @starting-style { dialog[data-r3d="panel"][open] { translate: 0 -48px; opacity: 0; } }
+
+  /* drawers slide from their side, shadow included */
+  dialog.r3d-drawer[data-r3d="panel"] { --from: calc(100% + 48px); }
+  dialog.r3d-drawer[data-r3d="panel"][data-side="left"] { --from: calc(-100% - 48px); }
+  dialog.r3d-drawer[data-r3d="panel"]:not([open]) { translate: var(--from) 0; opacity: 1; }
+  @starting-style { dialog.r3d-drawer[data-r3d="panel"][open] { translate: var(--from) 0; opacity: 1; } }
+
+  /* menus unroll away from their button; the inset leaves room for shadows */
+  :is(.r3d-menu, .r3d-pop)[popover] { --shut: inset(-60px -60px 100% -60px); --lift: -14px; clip-path: inset(-60px); }
+  :is(.r3d-menu, .r3d-pop)[popover][data-above] { --shut: inset(100% -60px -60px -60px); --lift: 14px; }
+  :is(.r3d-menu, .r3d-pop)[popover]:not(:popover-open) { clip-path: var(--shut); translate: 0 var(--lift); }
+  @starting-style { :is(.r3d-menu, .r3d-pop)[popover]:popover-open { clip-path: var(--shut); translate: 0 var(--lift); } }
+
+  /* the second face of a card rolls up over the first */
+  details.r3d-reveal:has(> summary[data-r3d])::details-content { block-size: auto; overflow: visible; }
+  .r3d-reveal > [data-r3d="panel"] { clip-path: inset(100% -40px -40px -40px); transition: clip-path var(--r3d-speed) steps(12); }
+  .r3d-reveal[open] > [data-r3d="panel"] { clip-path: inset(-40px); }
+  @starting-style { .r3d-reveal[open] > [data-r3d="panel"] { clip-path: inset(100% -40px -40px -40px); } }
+
+  /* sheets come up from below */
+  dialog.r3d-sheet[data-r3d="panel"]:not([open]) { translate: 0 calc(100% + 48px); opacity: 1; }
+  @starting-style { dialog.r3d-sheet[data-r3d="panel"][open] { translate: 0 calc(100% + 48px); opacity: 1; } }
+
+  /* dial keys pop out one after another */
+  .r3d-dial[data-open] > [role="group"] > * { animation: r3d-pop 180ms steps(5) backwards; }
+  .r3d-dial[data-open] > [role="group"] > :nth-child(2) { animation-delay: 45ms; }
+  .r3d-dial[data-open] > [role="group"] > :nth-child(3) { animation-delay: 90ms; }
+  .r3d-dial[data-open] > [role="group"] > :nth-child(n + 4) { animation-delay: 135ms; }
+  .r3d-dial[data-toolbar][data-open] > [role="group"] { animation: r3d-sheet-in var(--r3d-speed) steps(10); }
+
+  .r3d-hover { transition: translate 120ms steps(3); }
+  .r3d-hover:hover { translate: 0 -6px; }
+
+  /* r3d-scale grows in and shrinks out as the element is shown and hidden */
+  .r3d-scale { transition: scale var(--r3d-speed) steps(8), opacity var(--r3d-speed) steps(5), display var(--r3d-speed) allow-discrete; }
+  .r3d-scale[hidden] { scale: 0; opacity: 0; }
+  @starting-style { .r3d-scale { scale: 0; opacity: 0; } }
+  @supports (animation-timeline: view()) {
+    .r3d-appear { animation: r3d-appear steps(12) both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+
+  .r3d-toasts > div { animation: r3d-toast-in var(--r3d-speed) steps(10); }
+  .r3d-toasts > div[data-leaving] { animation: r3d-toast-out 200ms steps(8) forwards; }
+  .r3d-tip { animation: r3d-rise 120ms steps(4); }
+  .r3d-navbar[data-open] .r3d-nav, [role="tabpanel"]:not([hidden]) { animation: r3d-rise 180ms steps(6); }
+
+  /* accordions unfold; overflow is released at the end so shadows show */
+  details:has(> summary[data-r3d]) { interpolate-size: allow-keywords; }
+  details:has(> summary[data-r3d])::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size var(--r3d-speed) steps(10), content-visibility var(--r3d-speed) allow-discrete;
+  }
+  details[open]:has(> summary[data-r3d])::details-content {
+    block-size: auto; overflow: visible;
+    transition: block-size var(--r3d-speed) steps(10), content-visibility var(--r3d-speed) allow-discrete, overflow 0s var(--r3d-speed) allow-discrete;
+  }
+}
+@keyframes r3d-pop { from { scale: .2; opacity: 0; } }
+@keyframes r3d-sheet-in { from { translate: 0 calc(100% + 24px); } }
+@keyframes r3d-appear { from { translate: 0 60px; opacity: 0; } }
+@keyframes r3d-toast-in { from { translate: calc(100% + 72px) 0; } }
+@keyframes r3d-toast-out { to { translate: calc(100% + 72px) 0; } }
+@keyframes r3d-rise { from { translate: 0 10px; opacity: 0; } }

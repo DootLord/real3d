@@ -1,0 +1,28 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+body { overflow-x: clip; }
+body {
+  margin: 0; min-height: 100vh; padding: 40px clamp(20px, 5vw, 72px) 96px;
+  color: #f0ece4; font: 400 16px/1.5 var(--r3d-font);
+  /* the page picks up the same lamp, through two CSS variables */
+  background:
+    radial-gradient(circle 560px at var(--r3d-light-x, 35%) var(--r3d-light-y, 12%), rgb(255 214 160 / .17), transparent) fixed,
+    #454a50;
+}
+main { max-width: 1120px; margin: 0 auto; }
+h1 { margin-block: 0; font-size: 28px; line-height: 1.2; }
+h2 { margin-block: 0 14px; font-size: 18px; }
+h3 { margin-block: 0 6px; font-size: 17px; }
+p { margin: 6px 0 0; max-width: 60ch; }
+a { color: #ffd08a; }
+section { margin-top: 56px; }
+.row { display: flex; flex-wrap: wrap; gap: 28px 26px; align-items: end; }
+.row.middle { align-items: center; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 40px 48px; align-items: start; }
+.stack { display: grid; gap: 22px; justify-items: start; }
+.stack.wide { justify-items: stretch; }
+.stack.wide :is([data-r3d="field"], [data-r3d="slider"], [data-r3d="progress"]) { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 14px; }

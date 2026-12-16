@@ -1,0 +1,11 @@
+.docs-shell { padding-block: 32px 96px; }
+.docs-theme { width: 190px; }
+.docs-side { position: sticky; top: 124px; max-height: calc(100vh - 150px); display: flex; flex-direction: column; box-sizing: border-box; }
+.docs-side details { min-height: 0; overflow-y: auto; scrollbar-color: #8b8f98 transparent; margin-top: 12px; }
+.docs-side strong { display: block; margin-top: 14px; padding: 0 12px; color: #ffc46b; }
+.docs-side nav a:not([data-r3d]) { padding: 5px 12px; }
+.docs-stage { padding: 12px 0 28px; }
+main:focus { outline: none; }
+main .r3d-prose { max-width: 72ch; }
+@media (min-width: 861px) { .docs-side summary { display: none; } }
+@media (max-width: 860px) { .docs-side { position: relative; top: 0; max-height: none; } .docs-side details { overflow: visible; } }

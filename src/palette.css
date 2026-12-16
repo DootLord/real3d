@@ -1,0 +1,139 @@
+/* Written by build.mjs from the palette in options.js. */
+:root {
+  --r3d-ember: #d8452b;
+  --r3d-ember-dark: #862d1d;
+  --r3d-ember-light: #ea947c;
+  --r3d-rust: #9c4a2a;
+  --r3d-rust-dark: #62301c;
+  --r3d-rust-light: #c9977c;
+  --r3d-copper: #c57a4a;
+  --r3d-copper-dark: #7a4c30;
+  --r3d-copper-light: #dfb18e;
+  --r3d-amber: #e39a24;
+  --r3d-amber-dark: #8c6019;
+  --r3d-amber-light: #f0c379;
+  --r3d-sand: #cdb083;
+  --r3d-sand-dark: #7f6d52;
+  --r3d-sand-light: #e4cfad;
+  --r3d-bone: #ddd5c3;
+  --r3d-bone-dark: #898378;
+  --r3d-bone-light: #ece3d0;
+  --r3d-moss: #6b7f3a;
+  --r3d-moss-dark: #444f26;
+  --r3d-moss-light: #aeb485;
+  --r3d-fern: #3f8f4f;
+  --r3d-fern-dark: #2a5933;
+  --r3d-fern-light: #95bc90;
+  --r3d-lagoon: #2a8f8a;
+  --r3d-lagoon-dark: #1d5956;
+  --r3d-lagoon-light: #8abcb1;
+  --r3d-sky: #5a9fd0;
+  --r3d-sky-dark: #3a6380;
+  --r3d-sky-light: #a4c5d7;
+  --r3d-cobalt: #3458b0;
+  --r3d-cobalt-dark: #23386d;
+  --r3d-cobalt-light: #8f9ec6;
+  --r3d-grape: #7a4a9c;
+  --r3d-grape-dark: #4d3061;
+  --r3d-grape-light: #b697bb;
+  --r3d-rose: #c9557a;
+  --r3d-rose-dark: #7d364c;
+  --r3d-rose-light: #e19da8;
+  --r3d-slate: #5d6875;
+  --r3d-slate-dark: #3c4249;
+  --r3d-slate-light: #a6a7a5;
+  --r3d-coal: #26282e;
+  --r3d-coal-dark: #1b1b1f;
+  --r3d-coal-light: #88847e;
+  --r3d-circle: polygon(36.36% 0%, 36.36% 4.55%, 22.73% 4.55%, 22.73% 9.09%, 18.18% 9.09%, 18.18% 13.64%, 13.64% 13.64%, 13.64% 18.18%, 9.09% 18.18%, 9.09% 22.73%, 4.55% 22.73%, 4.55% 27.27%, 4.55% 27.27%, 4.55% 31.82%, 4.55% 31.82%, 4.55% 36.36%, 0% 36.36%, 0% 40.91%, 0% 40.91%, 0% 45.45%, 0% 45.45%, 0% 50%, 0% 50%, 0% 54.55%, 0% 54.55%, 0% 59.09%, 0% 59.09%, 0% 63.64%, 4.55% 63.64%, 4.55% 68.18%, 4.55% 68.18%, 4.55% 72.73%, 4.55% 72.73%, 4.55% 77.27%, 9.09% 77.27%, 9.09% 81.82%, 13.64% 81.82%, 13.64% 86.36%, 18.18% 86.36%, 18.18% 90.91%, 22.73% 90.91%, 22.73% 95.45%, 36.36% 95.45%, 36.36% 100%, 63.64% 100%, 63.64% 95.45%, 77.27% 95.45%, 77.27% 90.91%, 81.82% 90.91%, 81.82% 86.36%, 86.36% 86.36%, 86.36% 81.82%, 90.91% 81.82%, 90.91% 77.27%, 95.45% 77.27%, 95.45% 72.73%, 95.45% 72.73%, 95.45% 68.18%, 95.45% 68.18%, 95.45% 63.64%, 100% 63.64%, 100% 59.09%, 100% 59.09%, 100% 54.55%, 100% 54.55%, 100% 50%, 100% 50%, 100% 45.45%, 100% 45.45%, 100% 40.91%, 100% 40.91%, 100% 36.36%, 95.45% 36.36%, 95.45% 31.82%, 95.45% 31.82%, 95.45% 27.27%, 95.45% 27.27%, 95.45% 22.73%, 90.91% 22.73%, 90.91% 18.18%, 86.36% 18.18%, 86.36% 13.64%, 81.82% 13.64%, 81.82% 9.09%, 77.27% 9.09%, 77.27% 4.55%, 63.64% 4.55%, 63.64% 0%);
+}
+.r3d-bg-ember { background: var(--r3d-ember); }
+.r3d-ink-ember { color: var(--r3d-ember); }
+.r3d-bg-ember-dark { background: var(--r3d-ember-dark); }
+.r3d-ink-ember-dark { color: var(--r3d-ember-dark); }
+.r3d-bg-ember-light { background: var(--r3d-ember-light); }
+.r3d-ink-ember-light { color: var(--r3d-ember-light); }
+.r3d-bg-rust { background: var(--r3d-rust); }
+.r3d-ink-rust { color: var(--r3d-rust); }
+.r3d-bg-rust-dark { background: var(--r3d-rust-dark); }
+.r3d-ink-rust-dark { color: var(--r3d-rust-dark); }
+.r3d-bg-rust-light { background: var(--r3d-rust-light); }
+.r3d-ink-rust-light { color: var(--r3d-rust-light); }
+.r3d-bg-copper { background: var(--r3d-copper); }
+.r3d-ink-copper { color: var(--r3d-copper); }
+.r3d-bg-copper-dark { background: var(--r3d-copper-dark); }
+.r3d-ink-copper-dark { color: var(--r3d-copper-dark); }
+.r3d-bg-copper-light { background: var(--r3d-copper-light); }
+.r3d-ink-copper-light { color: var(--r3d-copper-light); }
+.r3d-bg-amber { background: var(--r3d-amber); }
+.r3d-ink-amber { color: var(--r3d-amber); }
+.r3d-bg-amber-dark { background: var(--r3d-amber-dark); }
+.r3d-ink-amber-dark { color: var(--r3d-amber-dark); }
+.r3d-bg-amber-light { background: var(--r3d-amber-light); }
+.r3d-ink-amber-light { color: var(--r3d-amber-light); }
+.r3d-bg-sand { background: var(--r3d-sand); }
+.r3d-ink-sand { color: var(--r3d-sand); }
+.r3d-bg-sand-dark { background: var(--r3d-sand-dark); }
+.r3d-ink-sand-dark { color: var(--r3d-sand-dark); }
+.r3d-bg-sand-light { background: var(--r3d-sand-light); }
+.r3d-ink-sand-light { color: var(--r3d-sand-light); }
+.r3d-bg-bone { background: var(--r3d-bone); }
+.r3d-ink-bone { color: var(--r3d-bone); }
+.r3d-bg-bone-dark { background: var(--r3d-bone-dark); }
+.r3d-ink-bone-dark { color: var(--r3d-bone-dark); }
+.r3d-bg-bone-light { background: var(--r3d-bone-light); }
+.r3d-ink-bone-light { color: var(--r3d-bone-light); }
+.r3d-bg-moss { background: var(--r3d-moss); }
+.r3d-ink-moss { color: var(--r3d-moss); }
+.r3d-bg-moss-dark { background: var(--r3d-moss-dark); }
+.r3d-ink-moss-dark { color: var(--r3d-moss-dark); }
+.r3d-bg-moss-light { background: var(--r3d-moss-light); }
+.r3d-ink-moss-light { color: var(--r3d-moss-light); }
+.r3d-bg-fern { background: var(--r3d-fern); }
+.r3d-ink-fern { color: var(--r3d-fern); }
+.r3d-bg-fern-dark { background: var(--r3d-fern-dark); }
+.r3d-ink-fern-dark { color: var(--r3d-fern-dark); }
+.r3d-bg-fern-light { background: var(--r3d-fern-light); }
+.r3d-ink-fern-light { color: var(--r3d-fern-light); }
+.r3d-bg-lagoon { background: var(--r3d-lagoon); }
+.r3d-ink-lagoon { color: var(--r3d-lagoon); }
+.r3d-bg-lagoon-dark { background: var(--r3d-lagoon-dark); }
+.r3d-ink-lagoon-dark { color: var(--r3d-lagoon-dark); }
+.r3d-bg-lagoon-light { background: var(--r3d-lagoon-light); }
+.r3d-ink-lagoon-light { color: var(--r3d-lagoon-light); }
+.r3d-bg-sky { background: var(--r3d-sky); }
+.r3d-ink-sky { color: var(--r3d-sky); }
+.r3d-bg-sky-dark { background: var(--r3d-sky-dark); }
+.r3d-ink-sky-dark { color: var(--r3d-sky-dark); }
+.r3d-bg-sky-light { background: var(--r3d-sky-light); }
+.r3d-ink-sky-light { color: var(--r3d-sky-light); }
+.r3d-bg-cobalt { background: var(--r3d-cobalt); }
+.r3d-ink-cobalt { color: var(--r3d-cobalt); }
+.r3d-bg-cobalt-dark { background: var(--r3d-cobalt-dark); }
+.r3d-ink-cobalt-dark { color: var(--r3d-cobalt-dark); }
+.r3d-bg-cobalt-light { background: var(--r3d-cobalt-light); }
+.r3d-ink-cobalt-light { color: var(--r3d-cobalt-light); }
+.r3d-bg-grape { background: var(--r3d-grape); }
+.r3d-ink-grape { color: var(--r3d-grape); }
+.r3d-bg-grape-dark { background: var(--r3d-grape-dark); }
+.r3d-ink-grape-dark { color: var(--r3d-grape-dark); }
+.r3d-bg-grape-light { background: var(--r3d-grape-light); }
+.r3d-ink-grape-light { color: var(--r3d-grape-light); }
+.r3d-bg-rose { background: var(--r3d-rose); }
+.r3d-ink-rose { color: var(--r3d-rose); }
+.r3d-bg-rose-dark { background: var(--r3d-rose-dark); }
+.r3d-ink-rose-dark { color: var(--r3d-rose-dark); }
+.r3d-bg-rose-light { background: var(--r3d-rose-light); }
+.r3d-ink-rose-light { color: var(--r3d-rose-light); }
+.r3d-bg-slate { background: var(--r3d-slate); }
+.r3d-ink-slate { color: var(--r3d-slate); }
+.r3d-bg-slate-dark { background: var(--r3d-slate-dark); }
+.r3d-ink-slate-dark { color: var(--r3d-slate-dark); }
+.r3d-bg-slate-light { background: var(--r3d-slate-light); }
+.r3d-ink-slate-light { color: var(--r3d-slate-light); }
+.r3d-bg-coal { background: var(--r3d-coal); }
+.r3d-ink-coal { color: var(--r3d-coal); }
+.r3d-bg-coal-dark { background: var(--r3d-coal-dark); }
+.r3d-ink-coal-dark { color: var(--r3d-coal-dark); }
+.r3d-bg-coal-light { background: var(--r3d-coal-light); }
+.r3d-ink-coal-light { color: var(--r3d-coal-light); }

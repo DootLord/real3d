@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>real3d documentation</title>
+<link rel="stylesheet" href="../dist/real3d.css">
+<link rel="stylesheet" href="docs.css">
+<script src="../dist/real3d.js" defer></script>
+<script src="content.js" defer></script>
+<script src="content2.js" defer></script>
+<script src="content3.js" defer></script>
+<script src="materialize.js" defer></script>
+<script src="docs.js" defer></script>
+</head>
+<body class="r3d-page">
+<a class="r3d-skip" href="#main">Skip to content</a>
+<header data-r3d="panel" class="r3d-navbar">
+  <a class="r3d-brand" href="#/start"><span data-r3d="text" data-r3d-material="brass">real3d</span></a>
+  <nav class="r3d-nav" id="nav" aria-label="Main">
+    <a href="#/start">Docs</a><a href="../index.html">Playground</a><a href="../examples/site.html">Example site</a>
+  </nav>
+  <label class="r3d-row r3d-copy" style="--gap: 10px"><span>Theme</span><span data-r3d="field" data-r3d-pixel="2" class="docs-theme"><select id="theme"></select></span></label>
+  <button data-r3d="button" data-r3d-pixel="2" data-r3d-material="steel" data-r3d-icon="menu" class="r3d-nav-toggle" aria-label="Menu" aria-controls="nav" aria-expanded="false"></button>
+</header>
+<div class="r3d-container docs-shell">
+  <div class="r3d-app">
+    <aside data-r3d="panel" class="r3d-sidebar docs-side">
+      <span data-r3d="field" data-r3d-pixel="2" data-r3d-icon="search" style="width: 100%"><input id="find" placeholder="Search" aria-label="Search the docs" autocomplete="off"></span>
+      <details id="pages"><summary data-r3d="button" data-r3d-pixel="2" data-r3d-material="steel">Pages</summary><nav id="side" aria-label="Documentation"></nav></details>
+    </aside>
+    <main id="main" tabindex="-1" class="r3d-stack" style="--gap: 24px; min-width: 0"></main>
+  </div>
+</div>
+</body>
+</html>

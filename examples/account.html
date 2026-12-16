@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account: an example React app built with real3d</title>
+<link rel="stylesheet" href="../dist/real3d.css">
+<!-- A no-build demo, so React comes from a CDN. Needs a web server: npm run serve -->
+<script type="importmap">
+{ "imports": { "react": "https://esm.sh/react@19.2.0", "react-dom/client": "https://esm.sh/react-dom@19.2.0/client?external=react", "real3d": "../dist/real3d.mjs", "real3d/react": "../dist/react.mjs" } }
+</script>
+</head>
+<body class="r3d-page">
+<div id="root"></div>
+<script type="module">
+import { createElement as h, useState, StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Alert, AppLayout, Avatar, Button, Card, Carousel, CodeBlock, Container, EmptyState, Footer, Grid, Input, Menu, Navbar, Panel, Progress, Prose, Quote, Row, Skeleton, Stack, Stat, Switch, Table, Tag, Text, Textarea, toast } from 'real3d/react';
+
+const ORDERS = [['1042', 'Keeper edition', 26], ['0987', 'Soundtrack', 8], ['0911', 'Enamel pin', 9]].map(([id, item, price]) => ({ id, item, price }));
+
+function Overview() {
+  const [tags, setTags] = useState(['Puzzles', 'Lighthouses', 'Pixel art']);
+  return h(Stack, { gap: 32 },
+    h(Grid, { min: 170 }, h(Panel, null, h(Stat, { label: 'Hours played', value: 7.5 })), h(Panel, null, h(Stat, { label: 'Lamps lit', value: 112, hint: 'of 140' })), h(Panel, null, h(Stat, { label: 'Deaths', value: 31 }))),
+    h(Panel, null, h(Stack, null, h(Text, { as: 'h3' }, 'Story'), h(Progress, { label: 'Foundry', value: 80, max: 100 }), h(Progress, { label: 'Quarry', value: 25, max: 100, ink: '#63e06a' }))),
+    h(Table, { caption: 'Orders', rows: ORDERS, columns: [{ key: 'id', label: 'Order' }, { key: 'item', label: 'Item', sortable: true }, { key: 'price', label: 'Price', numeric: true, sortable: true, render: (r) => `$${r.price}` }] }),
+    h(Row, { gap: 10 }, tags.map((t) => h(Tag, { key: t, onRemove: () => setTags(tags.filter((x) => x !== t)) }, t))),
+    h(Carousel, { label: 'More games', itemWidth: 280 }, ['lighthouse', 'foundry', 'quarry', 'lighthouse'].map((s, i) => h(Card, { key: i, image: `img/${s}.png`, title: `Part ${i + 1}` }, h('p', null, 'In the same world.')))));
+}
+function Settings() {
+  const [name, setName] = useState('Ada Marsh');
+  return h(Stack, { gap: 32 },
+    h(Panel, null, h(Stack, { as: 'form', onSubmit: (e) => { e.preventDefault(); if (name) toast('Profile saved'); } },
+      h(Text, { as: 'h3' }, 'Profile'), h(Row, null, h(Avatar, { name: name || '?' }), h(Input, { type: 'file', label: 'Picture', accept: 'image/*' })),
+      h(Input, { id: 'name', label: 'Name', value: name, onChange: (e) => setName(e.target.value), error: !name && 'Enter a name' }), h(Textarea, { label: 'About', rows: 3 }),
+      h(Switch, { defaultChecked: true }, 'Email me about updates'), h('div', null, h(Button, { type: 'submit', icon: 'save' }, 'Save')))),
+    h(Alert, { tone: 'danger', title: 'Delete account' }, 'This removes your saves as well.'));
+}
+function Help() {
+  return h(Stack, { gap: 32 },
+    h(Prose, null, h(Text, { as: 'h2' }, 'Moving a save'), h('p', null, 'Saves are plain files, so you can copy them between computers.'), h('ol', null, h('li', null, 'Close the game.'), h('li', null, 'Copy the ', h('code', null, 'saves'), ' folder.'))),
+    h(CodeBlock, { label: 'Command' }, 'cp -r ~/.emberlight/saves /media/usb'),
+    h(Quote, { name: 'Support', role: 'Emberlight' }, 'Stuck? Write to us and a person will answer.'),
+    h(EmptyState, { title: 'No tickets yet', action: h(Button, { material: 'steel', icon: 'plus', onClick: () => toast('Ticket opened') }, 'New ticket') }, 'Tickets you open appear here.'),
+    h(Skeleton, { lines: 3 }));
+}
+
+const PAGES = { Overview, Settings, Help };
+function App() {
+  const [page, setPage] = useState('Overview');
+  const links = Object.keys(PAGES).map((p) => ({ label: p, href: `#${p}`, current: p === page, onClick: () => setPage(p) }));
+  return h('div', null,
+    h(Navbar, { brand: 'Emberlight', brandHref: 'site.html', links: [{ label: 'Worlds', href: 'site.html#worlds' }, { label: 'Account', href: '#Overview', current: true }] },
+      h(Menu, { label: 'Ada', pixel: 2, material: 'wood', items: [{ label: 'Settings', onSelect: () => setPage('Settings') }, 'separator', { label: 'Sign out', onSelect: () => toast('Signed out') }] })),
+    h(Container, { as: 'main', style: { paddingBlock: 48 } }, h(AppLayout, { title: 'Account', links }, h(Text, { as: 'h1', textScale: 2, material: 'brass' }, page), h(PAGES[page]))),
+    h(Footer, null, h('p', null, 'Emberlight is a made-up game. This page is an example for real3d.')));
+}
+createRoot(document.getElementById('root')).render(h(StrictMode, null, h(App)));
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emberlight: an example site built with real3d</title>
+<link rel="stylesheet" href="../dist/real3d.css">
+<script src="../dist/real3d.js" defer></script>
+</head>
+<body class="r3d-page" id="top">
+<a class="r3d-skip" href="#main">Skip to content</a>
+
+<header data-r3d="panel" class="r3d-navbar">
+  <a class="r3d-brand" href="#top"><span data-r3d="text" data-r3d-material="brass">Emberlight</span></a>
+  <nav class="r3d-nav" id="nav" aria-label="Main">
+    <a href="#worlds">Worlds</a><a href="#how">How it plays</a><a href="#editions">Editions</a><a href="#questions">Questions</a><a href="account.html">Account</a>
+  </nav>
+  <a data-r3d="button" data-r3d-pixel="2" href="#editions">Buy now</a>
+  <button data-r3d="button" data-r3d-pixel="2" data-r3d-material="steel" data-r3d-icon="menu" class="r3d-nav-toggle" aria-label="Menu" aria-controls="nav" aria-expanded="false"></button>
+</header>
+
+<main id="main">
+  <section class="r3d-hero r3d-container">
+    <div class="r3d-stack">
+      <h1 data-r3d="text" data-r3d-material="brass" data-r3d-text-scale="3" data-r3d-fx="embers">Keep the lamp lit</h1>
+      <p class="r3d-lead">A puzzle adventure about the last lighthouse keeper on a coast that is slowly going dark. Carry one flame through three worlds and decide what it wakes.</p>
+      <div class="r3d-row">
+        <a data-r3d="button" href="#editions">Buy now</a>
+        <button data-r3d="button" data-r3d-material="steel" data-r3d-icon="play" command="show-modal" commandfor="trailer">Trailer</button>
+      </div>
+    </div>
+    <figure data-r3d="panel" data-r3d-variant="inset" data-r3d-material="brass" class="r3d-frame"><img src="img/lighthouse.png" width="160" height="100" alt="A striped lighthouse above the sea at dusk, its beam reaching left"></figure>
+  </section>
+
+  <section class="r3d-section" id="worlds"><div class="r3d-container">
+    <div class="r3d-stack" style="--gap: 10px"><h2 data-r3d="text" data-r3d-text-scale="2">Three worlds</h2><p class="r3d-lead">Each one treats light differently.</p></div>
+    <div class="r3d-grid" style="--min: 290px">
+      <article data-r3d="panel" class="r3d-card">
+        <figure data-r3d="panel" data-r3d-variant="inset" data-r3d-pixel="2" class="r3d-frame"><img src="img/lighthouse.png" width="160" height="100" alt=""></figure>
+        <h3 data-r3d="text">Lighthouse</h3><p>Aim the great lamp. Ships follow it, and so do other things.</p>
+      </article>
+      <article data-r3d="panel" data-r3d-material="wood" class="r3d-card">
+        <figure data-r3d="panel" data-r3d-variant="inset" data-r3d-pixel="2" class="r3d-frame"><img src="img/foundry.png" width="160" height="100" alt=""></figure>
+        <h3 data-r3d="text">Foundry</h3><p>Fire moves the machines. Let one furnace cool and the floor plan changes.</p>
+      </article>
+      <article data-r3d="panel" data-r3d-material="stone" class="r3d-card">
+        <figure data-r3d="panel" data-r3d-variant="inset" data-r3d-pixel="2" class="r3d-frame"><img src="img/quarry.png" width="160" height="100" alt=""></figure>
+        <h3 data-r3d="text" data-r3d-material="iron">Quarry</h3><p>Broad daylight. Here your shadow does the work.</p>
+      </article>
+    </div>
+  </div></section>
+
+  <section class="r3d-section" id="how"><div class="r3d-container">
+    <h2 data-r3d="text" data-r3d-text-scale="2">How it plays</h2>
+    <div class="r3d-grid" style="--min: 340px; --gap: 48px">
+      <ol class="r3d-steps">
+        <li><span data-r3d="badge" aria-hidden="true">1</span><div><strong>Take the flame</strong><p>It lights one thing at a time.</p></div></li>
+        <li><span data-r3d="badge" aria-hidden="true">2</span><div><strong>Cast a shadow</strong><p>Shadows are solid. Walk on them, or hide in them.</p></div></li>
+        <li><span data-r3d="badge" aria-hidden="true">3</span><div><strong>Leave something burning</strong><p>What you leave lit stays awake after you go.</p></div></li>
+      </ol>
+      <div data-r3d="panel" data-r3d-variant="inset" class="r3d-prose"><h3 data-r3d="text" data-r3d-material="brass">You need</h3><ul><li>Windows, macOS or Linux</li><li>4 GB of memory</li><li>A controller, or a keyboard</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="r3d-section" id="editions"><div class="r3d-container">
+    <h2 data-r3d="text" data-r3d-text-scale="2">Editions</h2>
+    <div class="r3d-grid" style="--min: 290px; align-items: stretch">
+      <div data-r3d="panel" class="r3d-card"><h3 data-r3d="text">Standard</h3><div class="r3d-stat"><span>One payment</span><strong data-r3d="text" data-r3d-material="brass" data-r3d-text-scale="2">$18</strong></div><ul><li>The full game</li><li>All three worlds</li></ul><div class="r3d-row"><button data-r3d="button" data-r3d-material="steel" onclick="Real3D.toast('Standard added to cart')">Add to cart</button></div></div>
+      <div data-r3d="panel" class="r3d-card"><h3 data-r3d="text" data-r3d-lettering="lit">Keeper</h3><div class="r3d-stat"><span>One payment</span><strong data-r3d="text" data-r3d-material="brass" data-r3d-text-scale="2">$26</strong></div><ul><li>Everything in Standard</li><li>The soundtrack</li><li>A 60 page art book</li></ul><div class="r3d-row"><button data-r3d="button" onclick="Real3D.toast('Keeper added to cart')">Add to cart</button></div></div>
+    </div>
+  </div></section>
+
+  <section class="r3d-section" id="questions"><div class="r3d-container">
+    <h2 data-r3d="text" data-r3d-text-scale="2">Questions</h2>
+    <div class="r3d-stack">
+      <details><summary data-r3d="button" data-r3d-material="wood" data-r3d-pixel="2">How long is it?</summary><p style="margin-top: 14px">About eight hours, or twelve if you light everything.</p></details>
+      <details><summary data-r3d="button" data-r3d-material="wood" data-r3d-pixel="2">Is it scary?</summary><p style="margin-top: 14px">Tense in places. Nothing jumps out at you.</p></details>
+      <details><summary data-r3d="button" data-r3d-material="wood" data-r3d-pixel="2">Can I get a refund?</summary><p style="margin-top: 14px">Yes, within 14 days.</p></details>
+    </div>
+  </div></section>
+
+  <section class="r3d-section"><div class="r3d-container">
+    <div data-r3d="panel" data-r3d-material="wood"><form id="news" class="r3d-stack">
+      <h2 data-r3d="text">Letters from the coast</h2>
+      <p class="r3d-lead">One email a month while the game is being made.</p>
+      <div class="r3d-row" style="align-items: flex-end"><label class="r3d-labelled">Email <span data-r3d="field"><input type="email" required autocomplete="email"></span></label><button data-r3d="button">Sign up</button></div>
+    </form></div>
+  </div></section>
+</main>
+
+<footer data-r3d="panel" class="r3d-footer"><div class="r3d-container r3d-stack">
+  <div class="r3d-grid" style="--min: 160px">
+    <nav aria-label="Game"><strong>Game</strong><ul><li><a href="#worlds">Worlds</a></li><li><a href="#editions">Editions</a></li></ul></nav>
+    <nav aria-label="Help"><strong>Help</strong><ul><li><a href="#questions">Questions</a></li><li><a href="account.html">Account</a></li></ul></nav>
+  </div>
+  <div data-r3d="divider" role="separator"></div>
+  <p>Emberlight is a made-up game. This page is an example for real3d.</p>
+</div></footer>
+
+<dialog id="trailer" data-r3d="panel" aria-label="Trailer">
+  <figure data-r3d="panel" data-r3d-variant="inset" class="r3d-frame"><img src="img/foundry.png" width="160" height="100" alt="Foundry chimneys against an orange sky" style="width: 420px; max-width: 100%"></figure>
+  <form method="dialog" style="margin-top: 20px"><button data-r3d="button" data-r3d-material="steel">Close</button></form>
+</dialog>
+<script>
+  document.getElementById('news').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); Real3D.toast('Signed up'); });
+</script>
+</body>
+</html>
