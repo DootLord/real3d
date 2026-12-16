@@ -1084,6 +1084,20 @@ function near(el) {
   });
 }
 var ATLAS = 2048;
+var sheet = null;
+function copyOut() {
+  const { width, height } = gpu.canvas;
+  if (!sheet) {
+    sheet = document.createElement("canvas").getContext("2d");
+  }
+  if (sheet.canvas.width !== width || sheet.canvas.height !== height) {
+    sheet.canvas.width = width;
+    sheet.canvas.height = height;
+  }
+  sheet.globalCompositeOperation = "copy";
+  sheet.drawImage(gpu.canvas, 0, 0);
+  return sheet.canvas;
+}
 function render(dirty) {
   const gl = gpu.gl;
   while (dirty.length) {
@@ -1110,7 +1124,8 @@ function render(dirty) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(gpu.lit.prog);
     for (const t of tiles) t.el.drawLight(gl, gpu.lit.u, t.x, t.y);
-    for (const t of tiles) t.el.present(gpu.canvas, t.x, gpu.canvas.height - t.y - t.el.ch);
+    const art = copyOut();
+    for (const t of tiles) t.el.present(art, t.x, art.height - t.y - t.el.ch);
   }
 }
 
