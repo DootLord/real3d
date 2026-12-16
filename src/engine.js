@@ -47,12 +47,13 @@ export function startGpu() {
     return { prog, shaders };
   });
   // Ask whether the driver is done instead of blocking the page on it.
+  // Firefox has no way to ask, and there any question about a program waits for
+  // it: a second or more. A fence behind the work is answered at once.
   const ext = gl.getExtension('KHR_parallel_shader_compile');
+  const compiled = ext ? () => programs.every((p) => gl.getProgramParameter(p.prog, ext.COMPLETION_STATUS_KHR)) : fence(gl);
   const poll = () => {
     if (gpu.state !== 'loading') return;
-    if (ext && !programs.every((p) => gl.getProgramParameter(p.prog, ext.COMPLETION_STATUS_KHR))) {
-      return void setTimeout(poll, 16);
-    }
+    if (!compiled()) return void setTimeout(poll, 16);
     for (const p of programs) {
       if (gl.getProgramParameter(p.prog, gl.LINK_STATUS)) continue;
       return fail(p.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n') + gl.getProgramInfoLog(p.prog));
@@ -68,10 +69,52 @@ export function startGpu() {
     });
     gl.bindVertexArray(gl.createVertexArray());
     gl.disable(gl.BLEND); gl.disable(gl.DITHER);
-    gpu.state = 'ready';
-    wake(true);
+    warmUp(gl);
+    const warm = fence(gl);
+    const begin = () => {
+      if (gpu.state !== 'loading') return;
+      if (!warm()) return void setTimeout(begin, 8);
+      gpu.state = 'ready';
+      wake(true);
+    };
+    begin();
   };
   setTimeout(poll, 0);
+}
+
+// Returns a function that says whether the GPU has got this far.
+function fence(gl) {
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  return () => {
+    if (gl.isContextLost()) return true;
+    if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) return false;
+    gl.deleteSync(sync);
+    return true;
+  };
+}
+
+// Drivers finish a shader when it is first used. Do that on one pixel, before
+// there is a page full of components waiting for it.
+function warmUp(gl) {
+  const fbo = gl.createFramebuffer(), textures = [0, 1].map((i) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+    return t;
+  });
+  gl.viewport(0, 0, 1, 1);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.useProgram(gpu.geo.prog);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.useProgram(gpu.lit.prog);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.deleteFramebuffer(fbo);
+  for (const t of textures) gl.deleteTexture(t);
 }
 
 function fail(why) {
@@ -176,7 +219,9 @@ function tick(now) {
     if (s === true) relight = true;
   }
   for (const el of elements) if (el.animate(dt, now)) moving = true;
-  for (const h of hooks) if (h(dt, now)) moving = true;
+  // Firefox compiles and paints canvases on one thread, so drawing effects
+  // meanwhile would hold up the whole page. They start with the lighting.
+  if (gpu.state !== 'loading') for (const h of hooks) if (h(dt, now)) moving = true;
   if (flashes.length) {
     // only what is close enough to notice
     if (!relight) for (const el of elements) if (el.visible && el.w && !el.needLight && near(el)) el.needLight = true;
@@ -195,6 +240,14 @@ function tick(now) {
       if (el.visible && el.needLight && el.w) dirty.push(el);
     }
     relight = false;
+    // what is still out of sight gets its first drawing a few at a time
+    let spare = dirty.length > 4 ? 1 : 4;
+    for (const el of elements) {
+      if (el.gpu || !el.w || el.visible) continue;
+      moving = true;
+      if (!spare--) break;
+      dirty.push(el);
+    }
     render(dirty);
   }
   last = now;
@@ -245,7 +298,9 @@ function render(dirty) {
     for (const t of tiles) t.el.drawGeometry(gl, gpu.geo.u);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(gpu.lit.prog);
-    for (const t of tiles) t.el.drawLight(gl, gpu.lit.u, t.x, t.y);
+    // measure them all before any of them changes a style
+    for (const t of tiles) t.rect = t.el.canvas.getBoundingClientRect();
+    for (const t of tiles) t.el.drawLight(gl, gpu.lit.u, t.x, t.y, t.rect);
     const art = copyOut();
     for (const t of tiles) t.el.present(art, t.x, art.height - t.y - t.el.ch);
   }

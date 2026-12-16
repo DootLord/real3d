@@ -48,6 +48,25 @@ function initClosing() {
   }, true);
 }
 
+// r3d-scale shrinks out when it gets the hidden attribute
+function initShrinking() {
+  const watch = new MutationObserver((list) => {
+    for (const { target: el } of list) {
+      if (!el.matches('.r3d-scale') || stillness()) continue;
+      if (!el.hidden) { el.removeAttribute('data-r3d-shrink'); continue; }
+      if (el.hasAttribute('data-r3d-shrink')) continue;
+      el.hidden = false;
+      const show = getComputedStyle(el).display;
+      el.hidden = true;
+      watch.takeRecords();
+      el.style.setProperty('--r3d-show', show);
+      el.setAttribute('data-r3d-shrink', '');
+      over(el, 'r3d-shrink', () => { el.removeAttribute('data-r3d-shrink'); el.style.removeProperty('--r3d-show'); });
+    }
+  });
+  watch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+}
+
 function initFolding() {
   // The block-size that gives the content its present height, and its full one.
   // Margins collapse differently around a set height, so compare with a known one.
@@ -82,7 +101,12 @@ function initFolding() {
   new MutationObserver((list) => {
     if (stillness()) return;
     for (const { target: d } of list) {
-      if (!d.matches('details:has(> summary[data-r3d]):not(.r3d-reveal)')) continue;
+      if (!d.matches('details:has(> summary[data-r3d])')) continue;
+      if (d.matches('.r3d-reveal')) {          // rolls away by itself, if it is kept in sight
+        starts.delete(d);
+        if (d.open) d.removeAttribute('data-r3d-fold'); else fold(d, 'hold', 0, 0);
+        continue;
+      }
       const from = starts.get(d);
       starts.delete(d);
       if (d.open) fold(d, 'unfold', from || 0, measure(d).full);
@@ -92,6 +116,6 @@ function initFolding() {
 }
 
 export function initLeaving() {
-  if (!CSS.supports('overlay', 'auto')) initClosing();
+  if (!CSS.supports('overlay', 'auto')) { initClosing(); initShrinking(); }
   if (!CSS.supports('interpolate-size', 'allow-keywords')) initFolding();
 }

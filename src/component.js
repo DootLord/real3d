@@ -449,7 +449,7 @@ class Component {
     this.needGeometry = false;
   }
 
-  drawLight(gl, u, x, y) {
+  drawLight(gl, u, x, y, rect) {
     const { cw, ch, unit, look, scene, def } = this;
     gl.viewport(x, y, cw, ch);
     gl.uniform2f(u.uOrigin, x, y);
@@ -462,7 +462,6 @@ class Component {
     gl.activeTexture(gl.TEXTURE0);
 
     // Lights live in the viewport; move them into this element's space.
-    const rect = this.canvas.getBoundingClientRect();
     const pos = [], col = [], range = [];
     const all = flashes.length ? lights.concat(flashes) : lights;
     for (const l of all) {

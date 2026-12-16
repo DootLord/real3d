@@ -910,11 +910,10 @@ function startGpu() {
     return { prog, shaders };
   });
   const ext = gl.getExtension("KHR_parallel_shader_compile");
+  const compiled = ext ? () => programs.every((p) => gl.getProgramParameter(p.prog, ext.COMPLETION_STATUS_KHR)) : fence(gl);
   const poll = () => {
     if (gpu.state !== "loading") return;
-    if (ext && !programs.every((p) => gl.getProgramParameter(p.prog, ext.COMPLETION_STATUS_KHR))) {
-      return void setTimeout(poll, 16);
-    }
+    if (!compiled()) return void setTimeout(poll, 16);
     for (const p of programs) {
       if (gl.getProgramParameter(p.prog, gl.LINK_STATUS)) continue;
       return fail(p.shaders.map((s) => gl.getShaderInfoLog(s)).join("\n") + gl.getProgramInfoLog(p.prog));
@@ -931,10 +930,47 @@ function startGpu() {
     gl.bindVertexArray(gl.createVertexArray());
     gl.disable(gl.BLEND);
     gl.disable(gl.DITHER);
-    gpu.state = "ready";
-    wake(true);
+    warmUp(gl);
+    const warm = fence(gl);
+    const begin = () => {
+      if (gpu.state !== "loading") return;
+      if (!warm()) return void setTimeout(begin, 8);
+      gpu.state = "ready";
+      wake(true);
+    };
+    begin();
   };
   setTimeout(poll, 0);
+}
+function fence(gl) {
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  return () => {
+    if (gl.isContextLost()) return true;
+    if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) return false;
+    gl.deleteSync(sync);
+    return true;
+  };
+}
+function warmUp(gl) {
+  const fbo = gl.createFramebuffer(), textures = [0, 1].map((i) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+    return t;
+  });
+  gl.viewport(0, 0, 1, 1);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.useProgram(gpu.geo.prog);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.useProgram(gpu.lit.prog);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.deleteFramebuffer(fbo);
+  for (const t of textures) gl.deleteTexture(t);
 }
 function fail(why) {
   gpu.state = "failed";
@@ -1052,7 +1088,9 @@ function tick(now) {
     if (s === true) relight = true;
   }
   for (const el of elements) if (el.animate(dt, now)) moving = true;
-  for (const h of hooks) if (h(dt, now)) moving = true;
+  if (gpu.state !== "loading") {
+    for (const h of hooks) if (h(dt, now)) moving = true;
+  }
   if (flashes.length) {
     if (!relight) {
       for (const el of elements) if (el.visible && el.w && !el.needLight && near(el)) el.needLight = true;
@@ -1071,6 +1109,13 @@ function tick(now) {
       if (el.visible && el.needLight && el.w) dirty.push(el);
     }
     relight = false;
+    let spare = dirty.length > 4 ? 1 : 4;
+    for (const el of elements) {
+      if (el.gpu || !el.w || el.visible) continue;
+      moving = true;
+      if (!spare--) break;
+      dirty.push(el);
+    }
     render(dirty);
   }
   last = now;
@@ -1123,7 +1168,8 @@ function render(dirty) {
     for (const t of tiles) t.el.drawGeometry(gl, gpu.geo.u);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(gpu.lit.prog);
-    for (const t of tiles) t.el.drawLight(gl, gpu.lit.u, t.x, t.y);
+    for (const t of tiles) t.rect = t.el.canvas.getBoundingClientRect();
+    for (const t of tiles) t.el.drawLight(gl, gpu.lit.u, t.x, t.y, t.rect);
     const art = copyOut();
     for (const t of tiles) t.el.present(art, t.x, art.height - t.y - t.el.ch);
   }
@@ -2262,7 +2308,7 @@ var Component = class {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.needGeometry = false;
   }
-  drawLight(gl, u, x, y) {
+  drawLight(gl, u, x, y, rect) {
     const { cw, ch, unit, look, scene, def } = this;
     gl.viewport(x, y, cw, ch);
     gl.uniform2f(u.uOrigin, x, y);
@@ -2273,7 +2319,6 @@ var Component = class {
       gl.uniform1i(loc, i);
     });
     gl.activeTexture(gl.TEXTURE0);
-    const rect = this.canvas.getBoundingClientRect();
     const pos = [], col = [], range = [];
     const all = flashes.length ? lights.concat(flashes) : lights;
     for (const l of all) {
@@ -2379,6 +2424,29 @@ function initClosing() {
     }));
   }, true);
 }
+function initShrinking() {
+  const watch = new MutationObserver((list) => {
+    for (const { target: el } of list) {
+      if (!el.matches(".r3d-scale") || stillness()) continue;
+      if (!el.hidden) {
+        el.removeAttribute("data-r3d-shrink");
+        continue;
+      }
+      if (el.hasAttribute("data-r3d-shrink")) continue;
+      el.hidden = false;
+      const show = getComputedStyle(el).display;
+      el.hidden = true;
+      watch.takeRecords();
+      el.style.setProperty("--r3d-show", show);
+      el.setAttribute("data-r3d-shrink", "");
+      over(el, "r3d-shrink", () => {
+        el.removeAttribute("data-r3d-shrink");
+        el.style.removeProperty("--r3d-show");
+      });
+    }
+  });
+  watch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+}
 function initFolding() {
   const measure = (d) => {
     const now = d.offsetHeight, was = d.getAttribute("data-r3d-fold");
@@ -2414,7 +2482,13 @@ function initFolding() {
   new MutationObserver((list) => {
     if (stillness()) return;
     for (const { target: d } of list) {
-      if (!d.matches("details:has(> summary[data-r3d]):not(.r3d-reveal)")) continue;
+      if (!d.matches("details:has(> summary[data-r3d])")) continue;
+      if (d.matches(".r3d-reveal")) {
+        starts.delete(d);
+        if (d.open) d.removeAttribute("data-r3d-fold");
+        else fold(d, "hold", 0, 0);
+        continue;
+      }
       const from = starts.get(d);
       starts.delete(d);
       if (d.open) fold(d, "unfold", from || 0, measure(d).full);
@@ -2423,7 +2497,10 @@ function initFolding() {
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] });
 }
 function initLeaving() {
-  if (!CSS.supports("overlay", "auto")) initClosing();
+  if (!CSS.supports("overlay", "auto")) {
+    initClosing();
+    initShrinking();
+  }
   if (!CSS.supports("interpolate-size", "allow-keywords")) initFolding();
 }
 

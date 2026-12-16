@@ -223,6 +223,7 @@ Put `data-r3d-effects="off"` on any element to keep it and everything in it calm
 | `src/component.js` | reading state from the DOM, animation, drawing |
 | `src/effects.js` | sparks, dust, smoke, fire |
 | `src/widgets.js` | pickers, autocomplete, chips, lightbox, spotlight, themes |
+| `src/leaving.js` | closing movements for browsers that cannot do them in CSS, such as Firefox |
 | `src/site.js` | select list, range, speed dial, 3D carousel, swiping |
 | `docs/content.js`, `content2.js`, `content3.js` | the documentation pages |
 | `docs/materialize.js` | the table that maps Materialize to real3d |

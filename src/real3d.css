@@ -810,6 +810,7 @@ dialog.r3d-spotlight::backdrop { background: none; }
   /* r3d-scale grows in and shrinks out as the element is shown and hidden */
   .r3d-scale { transition: scale var(--r3d-speed) steps(8), opacity var(--r3d-speed) steps(5), display var(--r3d-speed) allow-discrete; }
   .r3d-scale[hidden] { scale: 0; opacity: 0; }
+  .r3d-scale[hidden][data-r3d-shrink] { display: var(--r3d-show) !important; transition: none; animation: r3d-shrink var(--r3d-speed) steps(8) both; }
   @starting-style { .r3d-scale { scale: 0; opacity: 0; } }
   @supports (animation-timeline: view()) {
     .r3d-appear { animation: r3d-appear steps(12) both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
@@ -835,10 +836,12 @@ dialog.r3d-spotlight::backdrop { background: none; }
   }
   /* two names, so that turning round starts the animation again */
   details[data-r3d-fold="fold"]:has(> summary[data-r3d])::details-content { animation-name: r3d-fold; }
+  details[data-r3d-fold="hold"]:has(> summary[data-r3d])::details-content { animation: none; block-size: auto; overflow: visible; }
   details[data-r3d-fold="known"]:has(> summary[data-r3d])::details-content { animation: none; block-size: 100px; }
   details[data-r3d-fold="auto"]:has(> summary[data-r3d])::details-content { animation: none; block-size: auto; }
 }
 @keyframes r3d-leave { from { translate: 0 0; opacity: 1; clip-path: var(--whole, none); } }
+@keyframes r3d-shrink { from { scale: 1; opacity: 1; } }
 @keyframes r3d-fade { to { opacity: 0; } }
 @keyframes r3d-unfold { from { block-size: var(--r3d-from); } to { block-size: var(--r3d-to); } }
 @keyframes r3d-fold { from { block-size: var(--r3d-from); } to { block-size: var(--r3d-to); } }
