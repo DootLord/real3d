@@ -256,7 +256,7 @@ class Component {
     if (def.cutout && el.parentElement) {
       const css = getComputedStyle(el.parentElement);
       const room = el.parentElement.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-      if (room > 0) fit.max = Math.floor(room / this.unitSize());
+      if (room > 0) fit.max = Math.floor(room / this.unitSize()) - def.min({ width: 0, height: 0 })[0];
       fit.align = getComputedStyle(el).textAlign === 'center' ? 'center' : 'left';
     }
     const key = [words, scale, icon, shown, fit.max, fit.align].join('\n');

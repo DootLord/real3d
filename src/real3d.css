@@ -553,7 +553,7 @@ html:has(> .r3d-page) { overflow-x: hidden; scroll-padding-top: 110px; }
 
 /* ---- dialogs: a footer that stays, a sheet from below, the whole window */
 
-dialog.r3d-fixed-footer[data-r3d="panel"][open] { display: flex; flex-direction: column; max-height: min(640px, calc(100dvh - 48px)); box-sizing: border-box; }
+dialog.r3d-fixed-footer[data-r3d="panel"]:is([open], [data-r3d-leaving]) { display: flex; flex-direction: column; max-height: min(640px, calc(100dvh - 48px)); box-sizing: border-box; }
 .r3d-fixed-footer > .r3d-scroll { flex: 1; min-height: 0; }
 .r3d-fixed-footer > :last-of-type:is(footer, form, .r3d-row) { flex: none; padding-top: 14px; }
 dialog.r3d-sheet[data-r3d="panel"] { box-sizing: border-box; width: 100%; max-width: none; max-height: 70dvh; margin: auto 0 0; }
@@ -774,7 +774,7 @@ dialog.r3d-spotlight::backdrop { background: none; }
   @starting-style { dialog.r3d-drawer[data-r3d="panel"][open] { translate: var(--from) 0; opacity: 1; } }
 
   /* menus unroll away from their button; the inset leaves room for shadows */
-  :is(.r3d-menu, .r3d-pop)[popover] { --shut: inset(-60px -60px 100% -60px); --lift: -14px; clip-path: inset(-60px); }
+  :is(.r3d-menu, .r3d-pop)[popover] { --whole: inset(-60px); --shut: inset(-60px -60px 100% -60px); --lift: -14px; clip-path: inset(-60px); }
   :is(.r3d-menu, .r3d-pop)[popover][data-above] { --shut: inset(100% -60px -60px -60px); --lift: 14px; }
   :is(.r3d-menu, .r3d-pop)[popover]:not(:popover-open) { clip-path: var(--shut); translate: 0 var(--lift); }
   @starting-style { :is(.r3d-menu, .r3d-pop)[popover]:popover-open { clip-path: var(--shut); translate: 0 var(--lift); } }
@@ -795,6 +795,18 @@ dialog.r3d-spotlight::backdrop { background: none; }
   .r3d-dial[data-open] > [role="group"] > :nth-child(3) { animation-delay: 90ms; }
   .r3d-dial[data-open] > [role="group"] > :nth-child(n + 4) { animation-delay: 135ms; }
   .r3d-dial[data-toolbar][data-open] > [role="group"] { animation: r3d-sheet-in var(--r3d-speed) steps(10); }
+
+  /* the same endings where a closing element is hidden at once; see leaving.js */
+  [data-r3d-leaving] {
+    display: var(--r3d-show, block) !important; position: fixed; z-index: 2147483646; pointer-events: none;
+    transition: none !important; animation: r3d-leave var(--r3d-speed) steps(12) both;
+  }
+  :where(dialog[data-r3d-leaving]) { inset-block: 0; max-height: calc(100% - 6px - 2em); }
+  .r3d-shade { position: fixed; inset: 0; z-index: 2147483645; pointer-events: none; animation: r3d-fade var(--r3d-speed) steps(5) both; }
+  details[data-r3d-fold]:has(> summary[data-r3d])::details-content {
+    transition: none; overflow: clip; content-visibility: visible; animation: r3d-unfold var(--r3d-speed) steps(10) both;
+  }
+  details[data-r3d-fold="fold"]:has(> summary[data-r3d])::details-content { animation-name: r3d-fold; }
 
   .r3d-hover { transition: translate 120ms steps(3); }
   .r3d-hover:hover { translate: 0 -6px; }
@@ -823,6 +835,10 @@ dialog.r3d-spotlight::backdrop { background: none; }
     transition: block-size var(--r3d-speed) steps(10), content-visibility var(--r3d-speed) allow-discrete, overflow 0s var(--r3d-speed) allow-discrete;
   }
 }
+@keyframes r3d-leave { from { translate: 0 0; opacity: 1; clip-path: var(--whole, none); } }
+@keyframes r3d-fade { to { opacity: 0; } }
+@keyframes r3d-unfold { from { block-size: 0; } to { block-size: var(--r3d-full); } }
+@keyframes r3d-fold { from { block-size: var(--r3d-full); } to { block-size: 0; } }
 @keyframes r3d-pop { from { scale: .2; opacity: 0; } }
 @keyframes r3d-sheet-in { from { translate: 0 calc(100% + 24px); } }
 @keyframes r3d-appear { from { translate: 0 60px; opacity: 0; } }

@@ -6,6 +6,7 @@ import { Light, addLight as pushLight, lights, pointer, elements, wake, follow, 
 import { mount as mountElement, get } from './component.js';
 import { kinds } from './kinds.js';
 import { initEffects } from './effects.js';
+import { initLeaving } from './leaving.js';
 import { initParts, adopt } from './site.js';
 import { initWidgets, theme as setTheme, spotlight as shine, count } from './widgets.js';
 
@@ -36,6 +37,7 @@ function init() {
   initMenus();
   initSteppers();
   initSite();
+  initLeaving();
   initWidgets();
   initEffects();
   initParts();
