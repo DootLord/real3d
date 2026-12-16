@@ -803,10 +803,6 @@ dialog.r3d-spotlight::backdrop { background: none; }
   }
   :where(dialog[data-r3d-leaving]) { inset-block: 0; max-height: calc(100% - 6px - 2em); }
   .r3d-shade { position: fixed; inset: 0; z-index: 2147483645; pointer-events: none; animation: r3d-fade var(--r3d-speed) steps(5) both; }
-  details[data-r3d-fold]:has(> summary[data-r3d])::details-content {
-    transition: none; overflow: clip; content-visibility: visible; animation: r3d-unfold var(--r3d-speed) steps(10) both;
-  }
-  details[data-r3d-fold="fold"]:has(> summary[data-r3d])::details-content { animation-name: r3d-fold; }
 
   .r3d-hover { transition: translate 120ms steps(3); }
   .r3d-hover:hover { translate: 0 -6px; }
@@ -834,11 +830,18 @@ dialog.r3d-spotlight::backdrop { background: none; }
     block-size: auto; overflow: visible;
     transition: block-size var(--r3d-speed) steps(10), content-visibility var(--r3d-speed) allow-discrete, overflow 0s var(--r3d-speed) allow-discrete;
   }
+  details[data-r3d-fold]:has(> summary[data-r3d])::details-content {
+    transition: none; overflow: clip; content-visibility: visible; animation: r3d-unfold var(--r3d-speed) steps(10) both;
+  }
+  /* two names, so that turning round starts the animation again */
+  details[data-r3d-fold="fold"]:has(> summary[data-r3d])::details-content { animation-name: r3d-fold; }
+  details[data-r3d-fold="known"]:has(> summary[data-r3d])::details-content { animation: none; block-size: 100px; }
+  details[data-r3d-fold="auto"]:has(> summary[data-r3d])::details-content { animation: none; block-size: auto; }
 }
 @keyframes r3d-leave { from { translate: 0 0; opacity: 1; clip-path: var(--whole, none); } }
 @keyframes r3d-fade { to { opacity: 0; } }
-@keyframes r3d-unfold { from { block-size: 0; } to { block-size: var(--r3d-full); } }
-@keyframes r3d-fold { from { block-size: var(--r3d-full); } to { block-size: 0; } }
+@keyframes r3d-unfold { from { block-size: var(--r3d-from); } to { block-size: var(--r3d-to); } }
+@keyframes r3d-fold { from { block-size: var(--r3d-from); } to { block-size: var(--r3d-to); } }
 @keyframes r3d-pop { from { scale: .2; opacity: 0; } }
 @keyframes r3d-sheet-in { from { translate: 0 calc(100% + 24px); } }
 @keyframes r3d-appear { from { translate: 0 60px; opacity: 0; } }
